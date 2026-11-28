@@ -24,10 +24,7 @@ import Segmented from "@/components/Segmented";
 import Select from "@/components/Select";
 import Switch from "@/components/Switch";
 import fileSave from "@/helpers/fileSave";
-import renderPrompt, {
-    renderImportOptionsPrompt,
-    renderUrlPasswordPrompt,
-} from "@/helpers/renderPrompt";
+import renderPrompt from "@/helpers/renderPrompt";
 import {
     DEFAULT_SERVER_PORT,
     getServerPort,
@@ -47,6 +44,10 @@ import useAppStore, {
 } from "@/store";
 
 import { terminalThemeDefaults } from "../Terminal/constants";
+import {
+    renderImportOptionsPrompt,
+    renderUrlPasswordPrompt,
+} from "./dataTransferDialogs";
 
 import type { TerminalThemeColorKey } from "../Terminal/types";
 

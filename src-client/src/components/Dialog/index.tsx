@@ -114,4 +114,8 @@ export function DialogAction({
     );
 }
 
+export { mountDialog } from "./mount";
+export { PromptDialog } from "./PromptDialog";
+
+export type { PromptDialogOptions } from "./PromptDialog";
 export { DialogClose };

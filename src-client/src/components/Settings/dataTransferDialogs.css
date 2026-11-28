@@ -1,3 +1,7 @@
+.WebSSH-UrlPasswordPromptDialog .webssh-dialog-body {
+    overflow: hidden;
+}
+
 .WebSSH-ImportOptions {
     color: var(--ant-color-text);
     font-size: var(--ant-font-size);
