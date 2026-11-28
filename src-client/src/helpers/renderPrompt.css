@@ -1,0 +1,84 @@
+.WebSSH-ImportOptions {
+    color: var(--ant-color-text);
+    font-size: var(--ant-font-size);
+}
+
+.WebSSH-ImportOptionLabel {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 24px;
+    color: inherit;
+    line-height: 24px;
+    cursor: pointer;
+}
+
+.WebSSH-ImportOptionLabel [data-slot="checkbox"],
+.WebSSH-ImportOptionLabel [data-slot="radio"] {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    color: var(--ant-color-text-light-solid);
+    background: var(--ant-color-bg-container);
+    border: 1px solid var(--ant-color-border);
+    outline: 0;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.WebSSH-ImportOptionLabel [data-slot="checkbox"] {
+    border-radius: var(--ant-border-radius-sm);
+}
+
+.WebSSH-ImportOptionLabel [data-slot="radio"] {
+    border-radius: 50%;
+}
+
+.WebSSH-ImportOptionLabel [data-slot="checkbox"]:hover,
+.WebSSH-ImportOptionLabel [data-slot="radio"]:hover,
+.WebSSH-ImportOptionLabel [data-slot="checkbox"]:focus-visible,
+.WebSSH-ImportOptionLabel [data-slot="radio"]:focus-visible {
+    border-color: var(--ant-color-primary);
+}
+
+.WebSSH-ImportOptionLabel [data-slot="checkbox"]:focus-visible,
+.WebSSH-ImportOptionLabel [data-slot="radio"]:focus-visible {
+    box-shadow: 0 0 0 2px var(--ant-control-outline);
+}
+
+.WebSSH-ImportOptionLabel [data-slot="checkbox"][data-checked],
+.WebSSH-ImportOptionLabel [data-slot="radio"][data-checked] {
+    background: var(--ant-color-primary);
+    border-color: var(--ant-color-primary);
+}
+
+.WebSSH-ImportOptionLabel [data-slot="checkbox-indicator"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.WebSSH-ImportOptionLabel [data-slot="radio-indicator"] {
+    width: 6px;
+    height: 6px;
+    background: currentColor;
+    border-radius: 50%;
+}
+
+.WebSSH-ImportOptionLabel [data-slot="checkbox"][data-disabled],
+.WebSSH-ImportOptionLabel [data-slot="radio"][data-disabled] {
+    color: var(--ant-color-text-disabled);
+    background: var(--ant-color-bg-container-disabled);
+    border-color: var(--ant-color-border);
+    cursor: not-allowed;
+}
+
+.WebSSH-ImportOptionLabel:has([data-disabled]) {
+    color: var(--ant-color-text-disabled);
+    cursor: not-allowed;
+}

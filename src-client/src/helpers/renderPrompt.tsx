@@ -1,4 +1,6 @@
-import { Checkbox, Radio } from "antd";
+import { Checkbox, CheckboxIndicator } from "@ui-sdk/react/checkbox";
+import { Radio, RadioGroup, RadioIndicator } from "@ui-sdk/react/radio";
+import { Check } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 
@@ -7,6 +9,8 @@ import { AppDialog } from "@/components/Dialog";
 import Input from "@/components/Input";
 
 import type { ReactNode } from "react";
+
+import "./renderPrompt.css";
 
 function mountDialog<T>(render: (finish: (value: T) => void) => ReactNode) {
     return new Promise<T>((resolve) => {
@@ -220,68 +224,114 @@ function ImportOptionsDialog({
                 </>
             }
         >
-            <div className="WebSSH-Stack WebSSH-Stack--vertical">
-                <Checkbox
-                    checked={value.import_settings}
-                    onChange={(event) =>
-                        setValue((current) => ({
-                            ...current,
-                            import_settings: event.target.checked,
-                        }))
-                    }
-                >
+            <div className="WebSSH-Stack WebSSH-Stack--vertical WebSSH-ImportOptions">
+                <label className="WebSSH-ImportOptionLabel">
+                    <Checkbox
+                        checked={value.import_settings}
+                        onCheckedChange={(checked) =>
+                            setValue((current) => ({
+                                ...current,
+                                import_settings: checked === true,
+                            }))
+                        }
+                    >
+                        <CheckboxIndicator>
+                            <Check
+                                aria-hidden="true"
+                                size={12}
+                                strokeWidth={3}
+                            />
+                        </CheckboxIndicator>
+                    </Checkbox>
                     {options.settingsLabel}
-                </Checkbox>
-                <Checkbox
-                    checked={value.import_port_forwards}
-                    onChange={(event) =>
-                        setValue((current) => ({
-                            ...current,
-                            import_port_forwards: event.target.checked,
-                        }))
-                    }
-                >
+                </label>
+                <label className="WebSSH-ImportOptionLabel">
+                    <Checkbox
+                        checked={value.import_port_forwards}
+                        onCheckedChange={(checked) =>
+                            setValue((current) => ({
+                                ...current,
+                                import_port_forwards: checked === true,
+                            }))
+                        }
+                    >
+                        <CheckboxIndicator>
+                            <Check
+                                aria-hidden="true"
+                                size={12}
+                                strokeWidth={3}
+                            />
+                        </CheckboxIndicator>
+                    </Checkbox>
                     {options.portForwardsLabel}
-                </Checkbox>
-                <Checkbox
-                    checked={value.import_targets}
-                    onChange={(event) =>
-                        setValue((current) => ({
-                            ...current,
-                            import_targets: event.target.checked,
-                        }))
-                    }
-                >
+                </label>
+                <label className="WebSSH-ImportOptionLabel">
+                    <Checkbox
+                        checked={value.import_targets}
+                        onCheckedChange={(checked) =>
+                            setValue((current) => ({
+                                ...current,
+                                import_targets: checked === true,
+                            }))
+                        }
+                    >
+                        <CheckboxIndicator>
+                            <Check
+                                aria-hidden="true"
+                                size={12}
+                                strokeWidth={3}
+                            />
+                        </CheckboxIndicator>
+                    </Checkbox>
                     {options.targetsLabel}
-                </Checkbox>
-                <Checkbox
-                    checked={value.import_favorites}
-                    onChange={(event) =>
-                        setValue((current) => ({
-                            ...current,
-                            import_favorites: event.target.checked,
-                        }))
-                    }
-                >
+                </label>
+                <label className="WebSSH-ImportOptionLabel">
+                    <Checkbox
+                        checked={value.import_favorites}
+                        onCheckedChange={(checked) =>
+                            setValue((current) => ({
+                                ...current,
+                                import_favorites: checked === true,
+                            }))
+                        }
+                    >
+                        <CheckboxIndicator>
+                            <Check
+                                aria-hidden="true"
+                                size={12}
+                                strokeWidth={3}
+                            />
+                        </CheckboxIndicator>
+                    </Checkbox>
                     {options.favoritesLabel}
-                </Checkbox>
+                </label>
                 <span>{options.conflictLabel}</span>
-                <Radio.Group
+                <RadioGroup
                     value={value.target_conflict}
-                    onChange={(event) =>
-                        setValue((current) => ({
-                            ...current,
-                            target_conflict: event.target.value,
-                        }))
-                    }
+                    onValueChange={(next) => {
+                        if (next === "skip" || next === "overwrite") {
+                            setValue((current) => ({
+                                ...current,
+                                target_conflict: next,
+                            }));
+                        }
+                    }}
                 >
                     <div className="WebSSH-Stack WebSSH-Stack--vertical">
-                        <Radio value="skip">{options.skipLabel}</Radio>
-                        <Radio value="overwrite">
+                        <label className="WebSSH-ImportOptionLabel">
+                            <Radio value="skip">
+                                <RadioIndicator />
+                            </Radio>
+                            {options.skipLabel}
+                        </label>
+                        <label className="WebSSH-ImportOptionLabel">
+                            <Radio value="overwrite">
+                                <RadioIndicator />
+                            </Radio>
                             {options.overwriteLabel}
-                        </Radio>
+                        </label>
                     </div>
-                </Radio.Group>
+                </RadioGroup>
             </div>
         </AppDialog>
     );
