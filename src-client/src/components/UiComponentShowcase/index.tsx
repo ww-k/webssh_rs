@@ -20,6 +20,7 @@ import { TypographyText } from "@/components/Typography";
 
 import type { ResolvedTheme } from "@/store";
 
+import DataTableDemo from "./DataTableDemo";
 import "./index.css";
 
 const selectOptions = [
@@ -38,6 +39,9 @@ export default function UiComponentShowcase({
     theme,
     onThemeChange,
 }: UiComponentShowcaseProps) {
+    const [activeTab, setActiveTab] = useState<"components" | "data-table">(
+        "components",
+    );
     const [inputValue, setInputValue] = useState("workspace");
     const [directory, setDirectory] = useState("workspace");
     const [password, setPassword] = useState("ssh-secret");
@@ -63,20 +67,37 @@ export default function UiComponentShowcase({
     };
 
     return (
-        <main className="UiComponentShowcase">
-            <header className="UiComponentShowcaseHeader">
-                <div>
-                    <p className="UiComponentShowcaseEyebrow">
-                        ui-sdk component lab
-                    </p>
-                    <h1>WebSSH interface components</h1>
-                    <p className="UiComponentShowcaseIntro">
-                        The reusable controls used across the desktop and
-                        browser experience, collected in one place for quick
-                        review.
-                    </p>
-                </div>
-                <div className="UiComponentShowcaseMeta">
+        <main
+            className={`UiComponentShowcase${activeTab === "data-table" ? " is-data-table-active" : ""}`}
+        >
+            <div
+                className="UiComponentShowcaseTabs"
+                role="tablist"
+                aria-label="Component demos"
+            >
+                <button
+                    id="components-tab"
+                    className={`UiComponentShowcaseTab${activeTab === "components" ? " is-active" : ""}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === "components"}
+                    aria-controls="components-panel"
+                    onClick={() => setActiveTab("components")}
+                >
+                    UI components
+                </button>
+                <button
+                    id="data-table-tab"
+                    className={`UiComponentShowcaseTab${activeTab === "data-table" ? " is-active" : ""}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === "data-table"}
+                    aria-controls="data-table-panel"
+                    onClick={() => setActiveTab("data-table")}
+                >
+                    DataTableDemo
+                </button>
+                <div className="UiComponentShowcaseTabActions">
                     <Button
                         aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
                         aria-pressed={theme === "dark"}
@@ -94,13 +115,15 @@ export default function UiComponentShowcase({
                     >
                         {theme === "dark" ? "Light theme" : "Dark theme"}
                     </Button>
-                    <span>14 components</span>
-                    <span className="UiComponentShowcaseMetaDot" />
-                    <span>Interactive examples</span>
                 </div>
-            </header>
+            </div>
 
-            <div className="UiComponentShowcaseGrid">
+            <div
+                id="components-panel"
+                className="UiComponentShowcaseGrid"
+                role="tabpanel"
+                aria-labelledby="components-tab"
+            >
                 <section className="UiComponentCard UiComponentCardWide">
                     <div className="UiComponentCardHeading">
                         <div>
@@ -729,6 +752,16 @@ export default function UiComponentShowcase({
                     </div>
                 </section>
             </div>
+            {activeTab === "data-table" && (
+                <div
+                    id="data-table-panel"
+                    className="UiComponentShowcaseDataTablePanel"
+                    role="tabpanel"
+                    aria-labelledby="data-table-tab"
+                >
+                    <DataTableDemo />
+                </div>
+            )}
         </main>
     );
 }

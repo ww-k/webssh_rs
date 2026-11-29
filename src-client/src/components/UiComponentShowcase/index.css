@@ -13,16 +13,59 @@
         var(--ant-color-bg-layout);
 }
 
-.UiComponentShowcaseHeader {
+.UiComponentShowcaseTabs {
     display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
     max-width: 1260px;
-    margin: 0 auto 28px;
-    gap: 24px;
+    margin: 0 auto 22px;
+    gap: 4px;
+    border-bottom: 1px solid var(--ant-color-border-secondary);
 }
 
-.UiComponentShowcaseEyebrow,
+.UiComponentShowcaseTabActions {
+    margin-inline-start: auto;
+    padding: 4px 0;
+}
+
+.UiComponentShowcaseTab {
+    position: relative;
+    padding: 9px 14px 10px;
+    color: var(--ant-color-text-secondary);
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.UiComponentShowcaseTab:hover {
+    color: var(--ant-color-text);
+}
+
+.UiComponentShowcaseTab.is-active {
+    color: var(--ant-color-primary);
+    border-bottom-color: var(--ant-color-primary);
+    font-weight: 600;
+}
+
+.UiComponentShowcaseTab:focus-visible {
+    outline: 2px solid var(--ant-control-outline);
+    outline-offset: -2px;
+}
+
+.UiComponentShowcaseDataTablePanel {
+    position: relative;
+    max-width: 1260px;
+    height: max(480px, calc(100vh - 170px));
+    min-height: 480px;
+    margin: 0 auto;
+}
+
+.UiComponentShowcase.is-data-table-active .UiComponentShowcaseGrid {
+    display: none;
+}
 .UiComponentCardKicker {
     margin: 0 0 8px;
     color: var(--ant-color-primary);
@@ -31,44 +74,6 @@
     letter-spacing: 0.08em;
     line-height: 1.4;
     text-transform: uppercase;
-}
-
-.UiComponentShowcase h1 {
-    margin: 0;
-    color: var(--ant-color-text-heading);
-    font-size: clamp(26px, 3vw, 38px);
-    font-weight: 650;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-}
-
-.UiComponentShowcaseIntro {
-    max-width: 660px;
-    margin: 12px 0 0;
-    color: var(--ant-color-text-secondary);
-    font-size: 15px;
-    line-height: 1.65;
-}
-
-.UiComponentShowcaseMeta {
-    display: flex;
-    align-items: center;
-    flex: 0 0 auto;
-    gap: 9px;
-    padding-bottom: 4px;
-    color: var(--ant-color-text-tertiary);
-    font-size: 12px;
-}
-
-.UiComponentShowcaseMeta .webssh-button {
-    flex: 0 0 auto;
-}
-
-.UiComponentShowcaseMetaDot {
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background: var(--ant-color-primary);
 }
 
 .UiComponentShowcaseGrid {
@@ -359,10 +364,8 @@
         padding: 28px 16px 40px;
     }
 
-    .UiComponentShowcaseHeader {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 14px;
+    .UiComponentShowcaseTabs {
+        margin-bottom: 18px;
     }
 
     .UiComponentShowcaseGrid {
@@ -376,6 +379,10 @@
     .UiComponentProgressLayout {
         grid-template-columns: minmax(0, 1fr);
         gap: 20px;
+    }
+
+    .UiComponentShowcaseDataTablePanel {
+        height: max(480px, calc(100vh - 150px));
     }
 }
 
