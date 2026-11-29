@@ -1,5 +1,5 @@
 import { InfoCircleOutlined } from "@ant-design/icons";
-import { Form } from "antd";
+import { useForm, useSelector } from "@tanstack/react-form";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -9,6 +9,7 @@ import { getTargetList, postTargetAdd, postTargetUpdate } from "@/api";
 import Autocomplete from "@/components/Autocomplete";
 import Button from "@/components/Button";
 import { AppDialog } from "@/components/Dialog";
+import FieldContainer from "@/components/FieldContainer";
 import Input from "@/components/Input";
 import NumberInput from "@/components/NumberInput";
 import Select from "@/components/Select";
@@ -18,6 +19,14 @@ import { validateCertContent } from "@/helpers/validateCertContent";
 import InputTextFromFile from "../InputTextFromFile";
 
 import type { ITarget } from "@/api";
+
+type TargetFormValues = Omit<ITarget, "id"> & { id?: number };
+
+const DEFAULT_TARGET_FORM_VALUES: TargetFormValues = {
+    method: 1,
+    host: "",
+    user: "",
+};
 
 export default function TargetEditor({
     data,
@@ -32,10 +41,33 @@ export default function TargetEditor({
 }) {
     const { t } = useTranslation();
 
-    const [form] = Form.useForm();
-    const method = Form.useWatch("method", form);
-    const key = Form.useWatch("key", form);
-    const keyResult = validateCertContent(key ?? "");
+    const form = useForm<
+        TargetFormValues,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined
+    >({
+        defaultValues: DEFAULT_TARGET_FORM_VALUES,
+        onSubmit: async ({ value }) => {
+            if (data) {
+                await postTargetUpdate(value as ITarget);
+            } else {
+                await postTargetAdd(value as Omit<ITarget, "id">);
+            }
+            onOk?.();
+        },
+    });
+    const method = useSelector(form.store, (state) => state.values.method);
+    const key = useSelector(form.store, (state) => state.values.key);
+    const keyResult = validateCertContent(typeof key === "string" ? key : "");
     const showPassword = method === 1 || (method === 2 && keyResult === 2);
     const [targets, setTargets] = useState<ITarget[]>([]);
     const directoryOptions = [
@@ -54,10 +86,9 @@ export default function TargetEditor({
                 .then(setTargets)
                 .catch(() => setTargets([]));
         }
+        form.reset();
         if (open && data) {
-            form.setFieldsValue(data);
-        } else {
-            form.resetFields();
+            form.reset(data, { keepDefaultValues: true });
         }
     }, [data, open, form]);
 
@@ -67,16 +98,6 @@ export default function TargetEditor({
         }
     }, [form, method, showPassword]);
 
-    const onFinish = async () => {
-        const values = await form.validateFields();
-        if (data) {
-            await postTargetUpdate(values);
-        } else {
-            await postTargetAdd(values);
-        }
-        onOk?.();
-    };
-
     return (
         <AppDialog
             title={data ? t("target_edit") : t("target_new")}
@@ -84,151 +105,292 @@ export default function TargetEditor({
             open={Boolean(open)}
             onCancel={onCancel}
         >
-            <Form
-                form={form}
+            <form
                 autoComplete="off"
                 className="targetEditorForm"
-                layout="vertical"
-                initialValues={{
-                    method: 1,
+                onSubmit={(event) => {
+                    event.preventDefault();
+                    void form.handleSubmit();
                 }}
-                onFinish={onFinish}
             >
-                <Form.Item name="id" hidden>
-                    <Input hidden />
-                </Form.Item>
-                <Form.Item name="name" label={t("target_name")}>
-                    <Input placeholder={t("target_name_placeholder")} />
-                </Form.Item>
-                <Form.Item name="directory" label={t("target_directory")}>
-                    <Autocomplete
-                        allowClear
-                        options={directoryOptions}
-                        placeholder={t("target_directory_placeholder")}
-                    />
-                </Form.Item>
-                <Form.Item
+                <form.Field name="id">
+                    {(field) => (
+                        <input
+                            hidden
+                            value={field.state.value ?? ""}
+                            readOnly
+                        />
+                    )}
+                </form.Field>
+                <form.Field name="name">
+                    {(field) => (
+                        <FieldContainer
+                            className="targetEditorField"
+                            errors={field.state.meta.errors}
+                            label={t("target_name")}
+                        >
+                            <Input
+                                value={field.state.value ?? ""}
+                                onChange={(event) =>
+                                    field.handleChange(event.target.value)
+                                }
+                                placeholder={t("target_name_placeholder")}
+                            />
+                        </FieldContainer>
+                    )}
+                </form.Field>
+                <form.Field name="directory">
+                    {(field) => (
+                        <FieldContainer
+                            className="targetEditorField"
+                            errors={field.state.meta.errors}
+                            label={t("target_directory")}
+                        >
+                            <Autocomplete
+                                allowClear
+                                options={directoryOptions}
+                                value={field.state.value ?? ""}
+                                onChange={field.handleChange}
+                                placeholder={t("target_directory_placeholder")}
+                            />
+                        </FieldContainer>
+                    )}
+                </form.Field>
+                <form.Field
                     name="method"
-                    label={t("target_method")}
-                    rules={[{ required: true }]}
+                    validators={{
+                        onChange: ({ value }) =>
+                            value ? undefined : t("form_field_required"),
+                    }}
                 >
-                    <Select
-                        aria-label={t("target_method")}
-                        options={[
-                            {
-                                label: "Password",
-                                value: 1,
-                            },
-                            {
-                                label: "Private key",
-                                value: 2,
-                            },
-                        ]}
-                    />
-                </Form.Item>
-                <Form.Item
+                    {(field) => (
+                        <FieldContainer
+                            className="targetEditorField"
+                            required
+                            errors={field.state.meta.errors}
+                            label={t("target_method")}
+                        >
+                            <Select
+                                aria-label={t("target_method")}
+                                options={[
+                                    { label: "Password", value: 1 },
+                                    { label: "Private key", value: 2 },
+                                ]}
+                                value={field.state.value ?? null}
+                                onChange={(value) =>
+                                    field.handleChange(value ?? 1)
+                                }
+                            />
+                        </FieldContainer>
+                    )}
+                </form.Field>
+                <form.Field
                     name="host"
-                    label={t("target_host")}
-                    rules={[{ required: true }]}
+                    validators={{
+                        onChange: ({ value }) =>
+                            value?.trim()
+                                ? undefined
+                                : t("form_field_required"),
+                    }}
                 >
-                    <Input placeholder="Host" />
-                </Form.Item>
-                <Form.Item name="port" label={t("target_port")}>
-                    <NumberInput min={1} max={65535} placeholder="22" />
-                </Form.Item>
-                <Form.Item
+                    {(field) => (
+                        <FieldContainer
+                            className="targetEditorField"
+                            required
+                            errors={field.state.meta.errors}
+                            label={t("target_host")}
+                        >
+                            <Input
+                                value={field.state.value ?? ""}
+                                onChange={(event) =>
+                                    field.handleChange(event.target.value)
+                                }
+                                placeholder="Host"
+                            />
+                        </FieldContainer>
+                    )}
+                </form.Field>
+                <form.Field name="port">
+                    {(field) => (
+                        <FieldContainer
+                            className="targetEditorField"
+                            errors={field.state.meta.errors}
+                            label={t("target_port")}
+                        >
+                            <NumberInput
+                                min={1}
+                                max={65535}
+                                placeholder="22"
+                                value={field.state.value ?? null}
+                                onChange={(value) =>
+                                    field.handleChange(value ?? undefined)
+                                }
+                            />
+                        </FieldContainer>
+                    )}
+                </form.Field>
+                <form.Field
                     name="user"
-                    label={t("target_user")}
-                    rules={[{ required: true }]}
+                    validators={{
+                        onChange: ({ value }) =>
+                            value?.trim()
+                                ? undefined
+                                : t("form_field_required"),
+                    }}
                 >
-                    <Input autoComplete="new-password" placeholder="Username" />
-                </Form.Item>
-                <Form.Item
+                    {(field) => (
+                        <FieldContainer
+                            className="targetEditorField"
+                            required
+                            errors={field.state.meta.errors}
+                            label={t("target_user")}
+                        >
+                            <Input
+                                autoComplete="new-password"
+                                value={field.state.value ?? ""}
+                                onChange={(event) =>
+                                    field.handleChange(event.target.value)
+                                }
+                                placeholder="Username"
+                            />
+                        </FieldContainer>
+                    )}
+                </form.Field>
+                <form.Field
                     name="key"
-                    label={
-                        <span>
-                            {t("target_private_key")}{" "}
-                            <Tooltip title={t("target_private_key_tooltip")}>
-                                <InfoCircleOutlined />
-                            </Tooltip>
-                        </span>
-                    }
-                    hidden={method === 1}
-                    rules={[
-                        { required: method === 2 },
-                        {
-                            validator: async (_, value) => {
-                                if (!value) return Promise.resolve();
-                                if (value instanceof Error)
-                                    return Promise.reject(value.message);
-                                const result = validateCertContent(value);
-                                return result === 0
-                                    ? Promise.reject(
-                                          new Error("Invalid private key"),
-                                      )
-                                    : Promise.resolve();
-                            },
+                    validators={{
+                        onChangeListenTo: ["method"],
+                        onChange: ({ value }) => {
+                            if (method === 2 && !value)
+                                return t("form_field_required");
+                            if (!value) return undefined;
+                            if (typeof value !== "string") return String(value);
+                            return validateCertContent(value) === 0
+                                ? "Invalid private key"
+                                : undefined;
                         },
-                    ]}
+                    }}
                 >
-                    <InputTextFromFile
-                        maxFileSize={/* OpenSSH 限制密钥长度16KB */ 16384}
-                        onReadFileFail={(err) => {
-                            form.setFieldValue("key", err);
-                            form.validateFields(["key"]);
-                        }}
-                    />
-                </Form.Item>
-                <Form.Item
+                    {(field) => (
+                        <FieldContainer
+                            hidden={method === 1}
+                            className="targetEditorField"
+                            required={method === 2}
+                            errors={field.state.meta.errors}
+                            label={
+                                <span>
+                                    {t("target_private_key")}{" "}
+                                    <Tooltip
+                                        title={t("target_private_key_tooltip")}
+                                    >
+                                        <InfoCircleOutlined />
+                                    </Tooltip>
+                                </span>
+                            }
+                        >
+                            <InputTextFromFile
+                                maxFileSize={16384}
+                                value={
+                                    typeof field.state.value === "string"
+                                        ? field.state.value
+                                        : undefined
+                                }
+                                onChange={field.handleChange}
+                                onReadFileFail={(err) =>
+                                    field.handleChange(err.message)
+                                }
+                            />
+                        </FieldContainer>
+                    )}
+                </form.Field>
+                <form.Field
                     name="password"
-                    label={t("target_password")}
-                    hidden={!showPassword}
-                    rules={[
-                        {
-                            required: showPassword,
-                        },
-                    ]}
+                    validators={{
+                        onChangeListenTo: ["method", "key"],
+                        onChange: ({ value }) =>
+                            showPassword && !value
+                                ? t("form_field_required")
+                                : undefined,
+                    }}
                 >
-                    <Input.Password
-                        autoComplete="new-password"
-                        placeholder={t("target_password")}
-                    />
-                </Form.Item>
-                <Form.Item name="jump_host_id" label={t("target_jump_host")}>
-                    <Select
-                        aria-label={t("target_jump_host")}
-                        allowClear
-                        placeholder={t("target_jump_host_placeholder")}
-                        options={targets
-                            .filter((target) => target.id !== data?.id)
-                            .map((target) => ({
-                                label: `${target.user}@${target.host}:${target.port || 22}`,
-                                value: target.id,
-                            }))}
-                    />
-                </Form.Item>
-                <Form.Item name="system" label={t("target_system")}>
-                    <Select
-                        aria-label={t("target_system")}
-                        placeholder="Linux"
-                        options={[
-                            {
-                                label: "Linux",
-                                value: "",
-                            },
-                            {
-                                label: "Windows",
-                                value: "windows",
-                            },
-                        ]}
-                    />
-                </Form.Item>
-                <Form.Item className="targetEditorFormActions">
+                    {(field) => (
+                        <FieldContainer
+                            hidden={!showPassword}
+                            className="targetEditorField"
+                            required={showPassword}
+                            errors={field.state.meta.errors}
+                            label={t("target_password")}
+                        >
+                            <Input.Password
+                                autoComplete="new-password"
+                                value={field.state.value ?? ""}
+                                onChange={(event) =>
+                                    field.handleChange(event.target.value)
+                                }
+                                placeholder={t("target_password")}
+                            />
+                        </FieldContainer>
+                    )}
+                </form.Field>
+                <form.Field name="jump_host_id">
+                    {(field) => (
+                        <FieldContainer
+                            className="targetEditorField"
+                            errors={field.state.meta.errors}
+                            label={t("target_jump_host")}
+                        >
+                            <Select
+                                aria-label={t("target_jump_host")}
+                                allowClear
+                                placeholder={t("target_jump_host_placeholder")}
+                                value={field.state.value ?? null}
+                                onChange={(value) =>
+                                    field.handleChange(value ?? undefined)
+                                }
+                                options={targets
+                                    .filter((target) => target.id !== data?.id)
+                                    .map((target) => ({
+                                        label: `${target.user}@${target.host}:${target.port || 22}`,
+                                        value: target.id,
+                                    }))}
+                            />
+                        </FieldContainer>
+                    )}
+                </form.Field>
+                <form.Field name="system">
+                    {(field) => (
+                        <FieldContainer
+                            className="targetEditorField"
+                            errors={field.state.meta.errors}
+                            label={t("target_system")}
+                        >
+                            <Select
+                                aria-label={t("target_system")}
+                                placeholder="Linux"
+                                value={field.state.value ?? ""}
+                                onChange={(value) =>
+                                    field.handleChange(value ?? "")
+                                }
+                                options={[
+                                    {
+                                        label: "Linux",
+                                        value: "",
+                                    },
+                                    {
+                                        label: "Windows",
+                                        value: "windows",
+                                    },
+                                ]}
+                            />
+                        </FieldContainer>
+                    )}
+                </form.Field>
+                <div className="targetEditorFormActions">
                     <Button type="primary" htmlType="submit">
                         {t("app_btn_save")}
                     </Button>
-                </Form.Item>
-            </Form>
+                </div>
+            </form>
         </AppDialog>
     );
 }

@@ -65,6 +65,7 @@
     "port_forward_column_name": "名称",
     "port_forward_name": "名称",
     "port_forward_name_required": "请输入名称。",
+    "form_field_required": "此字段为必填项。",
     "port_forward_name_placeholder": "例如 Web 服务",
     "port_forward_column_local_target": "本机目标",
     "port_forward_column_remote_target": "远端目标",

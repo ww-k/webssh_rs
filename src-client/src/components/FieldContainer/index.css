@@ -1,0 +1,39 @@
+.webssh-field-label {
+    display: block;
+    margin-bottom: 4px;
+}
+
+.webssh-field-required {
+    color: var(--ant-color-error);
+    margin-inline-end: 4px;
+}
+
+.webssh-field-error {
+    color: var(--ant-color-error);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+div.webssh-field-container.has-error [data-slot="input"].webssh-input,
+div.webssh-field-container.has-error .webssh-input-group,
+div.webssh-field-container.has-error .webssh-password-input,
+div.webssh-field-container.has-error .WebSSH-NumberInputGroup,
+div.webssh-field-container.has-error .WebSSH-SelectTrigger,
+div.webssh-field-container.has-error .WebSSH-AutocompleteInput,
+div.webssh-field-container.has-error .inputFile {
+    border-color: var(--ant-color-error);
+}
+
+div.webssh-field-container.has-error [data-slot="input"].webssh-input:focus,
+div.webssh-field-container.has-error
+    [data-slot="input"].webssh-input:focus-visible,
+div.webssh-field-container.has-error
+    .webssh-input-group:has(input:focus-visible),
+div.webssh-field-container.has-error
+    .webssh-password-input:has(input:focus-visible),
+div.webssh-field-container.has-error
+    .WebSSH-NumberInputGroup:has(input:focus-visible),
+div.webssh-field-container.has-error .WebSSH-AutocompleteInput:focus,
+div.webssh-field-container.has-error .WebSSH-AutocompleteInput:focus-visible {
+    box-shadow: 0 0 0 2px var(--ant-color-error-bg);
+}

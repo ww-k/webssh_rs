@@ -5,8 +5,8 @@ import {
     PlusCircleTwoTone,
     ReloadOutlined,
 } from "@ant-design/icons";
+import { useForm } from "@tanstack/react-form";
 import { toast } from "@ui-sdk/react/toast";
-import { Form } from "antd";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -23,6 +23,7 @@ import {
 import Button from "@/components/Button";
 import DataTable, { type DataTableColumn } from "@/components/DataTable";
 import { AppDialog } from "@/components/Dialog";
+import FieldContainer from "@/components/FieldContainer";
 import Input from "@/components/Input";
 import NumberInput from "@/components/NumberInput";
 import PageLayout from "@/components/PageLayout";
@@ -43,6 +44,15 @@ type PortForwardFormValues = {
     remote_port: number;
 };
 
+const DEFAULT_PORT_FORWARD_FORM_VALUES: PortForwardFormValues = {
+    name: "",
+    target_id: 0,
+    local_host: "127.0.0.1",
+    local_port: 0,
+    remote_host: "",
+    remote_port: 0,
+};
+
 function getTargetEndpoint(target: ITarget) {
     return `${target.user}@${target.host}${
         target.port && target.port !== 22 ? `:${target.port}` : ""
@@ -51,7 +61,6 @@ function getTargetEndpoint(target: ITarget) {
 
 export default function PortForwarding() {
     const { t } = useTranslation();
-    const [form] = Form.useForm<PortForwardFormValues>();
     const [forwards, setForwards] = useState<IPortForward[]>([]);
     const [targets, setTargets] = useState<ITarget[]>([]);
     const [loading, setLoading] = useState(false);
@@ -60,6 +69,23 @@ export default function PortForwarding() {
     const [togglingId, setTogglingId] = useState<string>();
     const [modalOpen, setModalOpen] = useState(false);
     const [editing, setEditing] = useState<IPortForward>();
+    const form = useForm<
+        PortForwardFormValues,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined
+    >({
+        defaultValues: DEFAULT_PORT_FORWARD_FORM_VALUES,
+        onSubmit: async ({ value }) => create(value),
+    });
 
     const load = useCallback(async () => {
         setLoading(true);
@@ -83,26 +109,24 @@ export default function PortForwarding() {
 
     const openCreate = useCallback(() => {
         setEditing(undefined);
-        form.resetFields();
-        form.setFieldsValue({
-            local_host: "127.0.0.1",
-            // local_port: 19090,
-            // remote_port: 9090,
-        });
+        form.reset();
         setModalOpen(true);
     }, [form]);
 
     const openEdit = useCallback(
         (item: IPortForward) => {
             setEditing(item);
-            form.setFieldsValue({
-                name: item.name,
-                target_id: item.target_id,
-                local_host: item.local_host,
-                local_port: item.local_port,
-                remote_host: item.remote_host,
-                remote_port: item.remote_port,
-            });
+            form.reset(
+                {
+                    name: item.name,
+                    target_id: item.target_id,
+                    local_host: item.local_host,
+                    local_port: item.local_port,
+                    remote_host: item.remote_host,
+                    remote_port: item.remote_port,
+                },
+                { keepDefaultValues: true },
+            );
             setModalOpen(true);
         },
         [form],
@@ -350,130 +374,197 @@ export default function PortForwarding() {
                         <Button
                             loading={saving}
                             type="primary"
-                            onClick={() => void form.submit()}
+                            onClick={() => void form.handleSubmit()}
                         >
                             {t("app_btn_save")}
                         </Button>
                     </>
                 }
             >
-                <Form
-                    form={form}
-                    layout="vertical"
-                    onFinish={(values) => void create(values)}
+                <form
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        void form.handleSubmit();
+                    }}
                 >
-                    <Form.Item
-                        label={t("port_forward_name")}
+                    <form.Field
                         name="name"
-                        rules={[
-                            {
-                                required: true,
-                                whitespace: true,
-                                message: t("port_forward_name_required"),
-                            },
-                        ]}
+                        validators={{
+                            onChange: ({ value }) =>
+                                value.trim()
+                                    ? undefined
+                                    : t("port_forward_name_required"),
+                        }}
                     >
-                        <Input
-                            placeholder={t("port_forward_name_placeholder")}
-                        />
-                    </Form.Item>
-                    <Form.Item
-                        label={t("port_forward_jump_host")}
+                        {(field) => (
+                            <FieldContainer
+                                className="portForwardField"
+                                required
+                                errors={field.state.meta.errors}
+                                label={t("port_forward_name")}
+                            >
+                                <Input
+                                    value={field.state.value}
+                                    onChange={(event) =>
+                                        field.handleChange(event.target.value)
+                                    }
+                                    placeholder={t(
+                                        "port_forward_name_placeholder",
+                                    )}
+                                />
+                            </FieldContainer>
+                        )}
+                    </form.Field>
+                    <form.Field
                         name="target_id"
-                        rules={[
-                            {
-                                required: true,
-                                message: t("port_forward_target_required"),
-                            },
-                        ]}
+                        validators={{
+                            onChange: ({ value }) =>
+                                value
+                                    ? undefined
+                                    : t("port_forward_target_required"),
+                        }}
                     >
-                        <Select
-                            aria-label={t("port_forward_jump_host")}
-                            showSearch={{
-                                optionFilterProp: "label",
-                            }}
-                            placeholder={t(
-                                "port_forward_jump_host_placeholder",
-                            )}
-                            options={targets.map((target) => ({
-                                label: getTargetName(target),
-                                value: target.id,
-                            }))}
-                        />
-                    </Form.Item>
+                        {(field) => (
+                            <FieldContainer
+                                className="portForwardField"
+                                required
+                                errors={field.state.meta.errors}
+                                label={t("port_forward_jump_host")}
+                            >
+                                <Select
+                                    aria-label={t("port_forward_jump_host")}
+                                    showSearch={{ optionFilterProp: "label" }}
+                                    placeholder={t(
+                                        "port_forward_jump_host_placeholder",
+                                    )}
+                                    value={field.state.value || null}
+                                    onChange={(value) =>
+                                        field.handleChange(value ?? 0)
+                                    }
+                                    options={targets.map((target) => ({
+                                        label: getTargetName(target),
+                                        value: target.id,
+                                    }))}
+                                />
+                            </FieldContainer>
+                        )}
+                    </form.Field>
                     <div className="WebSSH-PortForwarding-Compact">
-                        <Form.Item
-                            className="WebSSH-PortForwarding-HostField"
-                            label={t("port_forward_remote_host")}
+                        <form.Field
                             name="remote_host"
-                            rules={[
-                                {
-                                    required: true,
-                                    message: t(
-                                        "port_forward_remote_host_required",
-                                    ),
-                                },
-                            ]}
+                            validators={{
+                                onChange: ({ value }) =>
+                                    value.trim()
+                                        ? undefined
+                                        : t(
+                                              "port_forward_remote_host_required",
+                                          ),
+                            }}
                         >
-                            <Input
-                                placeholder={t(
-                                    "port_forward_remote_host_placeholder",
-                                )}
-                            />
-                        </Form.Item>
-                        <Form.Item
-                            className="WebSSH-PortForwarding-PortField"
-                            label={t("port_forward_remote_port")}
+                            {(field) => (
+                                <FieldContainer
+                                    className="portForwardField WebSSH-PortForwarding-HostField"
+                                    required
+                                    errors={field.state.meta.errors}
+                                    label={t("port_forward_remote_host")}
+                                >
+                                    <Input
+                                        value={field.state.value}
+                                        onChange={(event) =>
+                                            field.handleChange(
+                                                event.target.value,
+                                            )
+                                        }
+                                        placeholder={t(
+                                            "port_forward_remote_host_placeholder",
+                                        )}
+                                    />
+                                </FieldContainer>
+                            )}
+                        </form.Field>
+                        <form.Field
                             name="remote_port"
-                            rules={[
-                                {
-                                    required: true,
-                                    type: "number",
-                                    min: 1,
-                                    max: 65535,
-                                },
-                            ]}
+                            validators={{
+                                onChange: ({ value }) =>
+                                    value >= 1 && value <= 65535
+                                        ? undefined
+                                        : "Port must be between 1 and 65535",
+                            }}
                         >
-                            <NumberInput
-                                controls={false}
-                            />
-                        </Form.Item>
+                            {(field) => (
+                                <FieldContainer
+                                    className="portForwardField WebSSH-PortForwarding-PortField"
+                                    required
+                                    errors={field.state.meta.errors}
+                                    label={t("port_forward_remote_port")}
+                                >
+                                    <NumberInput
+                                        controls={false}
+                                        value={field.state.value || null}
+                                        onChange={(value) =>
+                                            field.handleChange(value ?? 0)
+                                        }
+                                    />
+                                </FieldContainer>
+                            )}
+                        </form.Field>
                     </div>
                     <div className="WebSSH-PortForwarding-Compact">
-                        <Form.Item
-                            className="WebSSH-PortForwarding-HostField"
-                            label={t("port_forward_local_host")}
+                        <form.Field
                             name="local_host"
-                            rules={[
-                                {
-                                    required: true,
-                                    message: t(
-                                        "port_forward_local_host_required",
-                                    ),
-                                },
-                            ]}
+                            validators={{
+                                onChange: ({ value }) =>
+                                    value.trim()
+                                        ? undefined
+                                        : t("port_forward_local_host_required"),
+                            }}
                         >
-                            <Input />
-                        </Form.Item>
-                        <Form.Item
-                            className="WebSSH-PortForwarding-PortField"
-                            label={t("port_forward_local_port")}
+                            {(field) => (
+                                <FieldContainer
+                                    className="portForwardField WebSSH-PortForwarding-HostField"
+                                    required
+                                    errors={field.state.meta.errors}
+                                    label={t("port_forward_local_host")}
+                                >
+                                    <Input
+                                        value={field.state.value}
+                                        onChange={(event) =>
+                                            field.handleChange(
+                                                event.target.value,
+                                            )
+                                        }
+                                    />
+                                </FieldContainer>
+                            )}
+                        </form.Field>
+                        <form.Field
                             name="local_port"
-                            rules={[
-                                {
-                                    required: true,
-                                    type: "number",
-                                    min: 1,
-                                    max: 65535,
-                                },
-                            ]}
+                            validators={{
+                                onChange: ({ value }) =>
+                                    value >= 1 && value <= 65535
+                                        ? undefined
+                                        : "Port must be between 1 and 65535",
+                            }}
                         >
-                            <NumberInput
-                                controls={false}
-                            />
-                        </Form.Item>
+                            {(field) => (
+                                <FieldContainer
+                                    className="portForwardField WebSSH-PortForwarding-PortField"
+                                    required
+                                    errors={field.state.meta.errors}
+                                    label={t("port_forward_local_port")}
+                                >
+                                    <NumberInput
+                                        controls={false}
+                                        value={field.state.value || null}
+                                        onChange={(value) =>
+                                            field.handleChange(value ?? 0)
+                                        }
+                                    />
+                                </FieldContainer>
+                            )}
+                        </form.Field>
                     </div>
-                </Form>
+                </form>
             </AppDialog>
         </>
     );

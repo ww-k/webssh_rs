@@ -4,7 +4,7 @@
     column-gap: 16px;
 }
 
-.targetEditorForm > .ant-form-item {
+.targetEditorField {
     min-width: 0;
     margin-bottom: 12px;
 }

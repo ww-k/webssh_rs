@@ -68,6 +68,7 @@
     "port_forward_column_name": "Name",
     "port_forward_name": "Name",
     "port_forward_name_required": "Enter a name.",
+    "form_field_required": "This field is required.",
     "port_forward_name_placeholder": "e.g. Web service",
     "port_forward_column_local_target": "Local target",
     "port_forward_column_remote_target": "Remote target",

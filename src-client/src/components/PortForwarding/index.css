@@ -23,3 +23,8 @@
     flex: 0 0 120px;
     width: 120px;
 }
+
+.portForwardField {
+    min-width: 0;
+    margin-bottom: 12px;
+}
