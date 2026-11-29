@@ -2,7 +2,7 @@
 
 ## 项目结构
 
-- `src-client/`：React 19 + TypeScript 前端，使用 Rsbuild、Ant Design、ui-sdk、Zustand 和 Biome。
+- `src-client/`：React 19 + TypeScript 前端，使用 Rsbuild、ui-sdk、lucide-react、@ant-design/icons、Zustand 和 Biome。
 - `src-server/`：Rust 后端，使用 Axum，提供 REST、WebSocket、SSH 和 SFTP 能力。
 - `src-electron/`：Electron 桌面应用壳。
 - `scripts/`：根目录的开发和构建编排脚本。

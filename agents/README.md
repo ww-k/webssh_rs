@@ -4,6 +4,5 @@
 
 - `rust-api-implementer.md`：实现和修改 `src-server/` 的 Rust/Axum 后端功能。
 - `ui-implementation-assistant.md`：实现和修改 `src-client/` 的 React/TypeScript 前端功能。
-- `antd-llms-full.md`：Ant Design 组件语义和 API 参考资料，供前端实现代理查阅。
 
 使用这些文件时，应同时遵守仓库根目录的 `AGENTS.md`，并以当前代码和配置为准。

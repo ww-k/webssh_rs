@@ -17,7 +17,7 @@ description: 在 src-client 中实现或修改 React/TypeScript 界面、交互�
 ## 实现约定
 
 - 使用 React 函数组件和 TypeScript，给 props、事件和 API 数据提供明确类型。
-- 使用 Ant Design 6 及项目已有的图标和交互模式，避免重复实现基础控件。
+- 优先使用 ui-sdk 和项目已有的交互模式；图标使用 lucide-react 或 @ant-design/icons，避免重复实现基础控件。
 - 全局状态使用现有 Zustand store；只在组件内部使用局部状态时才使用 `useState`。
 - API 请求通过 `src-client/src/api/` 或现有 service 层完成，不在组件中复制请求逻辑。
 - 样式遵循现有 CSS 文件和命名方式；修改公共样式前先检查所有引用方。

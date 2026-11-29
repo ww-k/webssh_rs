@@ -6,7 +6,7 @@ Shrug 是一个基于 Web 的 SSH 客户端，支持终端连接、远程文件�
 
 ## 技术栈
 
-- **前端**：React 19、TypeScript、Rsbuild、Ant Design、Zustand、@wterm、Socket.IO Client
+- **前端**：React 19、TypeScript、Rsbuild、ui-sdk、lucide-react、@ant-design/icons、Zustand、@wterm、Socket.IO Client
 - **后端**：Rust、Axum、Tokio、SeaORM、SQLite、russh、socketioxide
 - **桌面端**：Electron，启动 Rust 后端并加载其 HTTP 界面
 - **格式化与检查**：Biome

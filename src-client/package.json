@@ -12,7 +12,7 @@
         "preview": "rsbuild preview"
     },
     "dependencies": {
-        "@ant-design/icons": "^6.1.0",
+        "@ant-design/icons": "^6.3.4",
         "@tanstack/react-form": "^1.33.6",
         "@tanstack/react-table": "^9.3.1",
         "@ui-sdk/core": "0.1.0-beta.17",
@@ -20,7 +20,6 @@
         "@wterm/dom": "^0.6.0",
         "@wterm/ghostty": "^0.6.0",
         "@wterm/react": "^0.6.0",
-        "ahooks": "^3.9.0",
         "axios": "^1.13.2",
         "clsx": "^2.1.1",
         "i18next": "^25.3.0",
