@@ -8,7 +8,7 @@ import "./Editor.css";
 import { getTargetList, postTargetAdd, postTargetUpdate } from "@/api";
 import Autocomplete from "@/components/Autocomplete";
 import Button from "@/components/Button";
-import { AppDialog } from "@/components/Dialog";
+import { Dialog } from "@/components/Dialog";
 import FieldContainer from "@/components/FieldContainer";
 import Input from "@/components/Input";
 import NumberInput from "@/components/NumberInput";
@@ -99,7 +99,7 @@ export default function TargetEditor({
     }, [form, method, showPassword]);
 
     return (
-        <AppDialog
+        <Dialog
             title={data ? t("target_edit") : t("target_new")}
             width={724}
             open={Boolean(open)}
@@ -391,6 +391,6 @@ export default function TargetEditor({
                     </Button>
                 </div>
             </form>
-        </AppDialog>
+        </Dialog>
     );
 }

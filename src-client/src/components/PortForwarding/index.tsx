@@ -22,7 +22,7 @@ import {
 } from "@/api";
 import Button from "@/components/Button";
 import DataTable, { type DataTableColumn } from "@/components/DataTable";
-import { AppDialog } from "@/components/Dialog";
+import { Dialog } from "@/components/Dialog";
 import FieldContainer from "@/components/FieldContainer";
 import Input from "@/components/Input";
 import NumberInput from "@/components/NumberInput";
@@ -362,7 +362,7 @@ export default function PortForwarding() {
                     virtual
                 />
             </PageLayout>
-            <AppDialog
+            <Dialog
                 title={t(editing ? "port_forward_edit" : "port_forward_create")}
                 open={modalOpen}
                 onCancel={() => setModalOpen(false)}
@@ -565,7 +565,7 @@ export default function PortForwarding() {
                         </form.Field>
                     </div>
                 </form>
-            </AppDialog>
+            </Dialog>
         </>
     );
 }

@@ -4,7 +4,7 @@ import { Check } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import Button from "@/components/Button";
-import { AppDialog, mountDialog } from "@/components/Dialog";
+import { Dialog, mountDialog } from "@/components/Dialog";
 import Input from "@/components/Input";
 
 import "./dataTransferDialogs.css";
@@ -43,7 +43,7 @@ function UrlPasswordPromptDialog({
     const finish = () => onFinish({ url, password });
 
     return (
-        <AppDialog
+        <Dialog
             open={true}
             title={options.title}
             className="WebSSH-UrlPasswordPromptDialog"
@@ -76,7 +76,7 @@ function UrlPasswordPromptDialog({
                     onPressEnter={finish}
                 />
             </div>
-        </AppDialog>
+        </Dialog>
     );
 }
 
@@ -125,7 +125,7 @@ function ImportOptionsDialog({
     });
 
     return (
-        <AppDialog
+        <Dialog
             open={true}
             title={options.title}
             onCancel={() => onFinish()}
@@ -209,7 +209,7 @@ function ImportOptionsDialog({
                     </div>
                 </RadioGroup>
             </div>
-        </AppDialog>
+        </Dialog>
     );
 }
 

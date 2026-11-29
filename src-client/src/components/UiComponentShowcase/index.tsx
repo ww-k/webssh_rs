@@ -5,7 +5,7 @@ import { useState } from "react";
 import Autocomplete from "@/components/Autocomplete";
 import Button from "@/components/Button";
 import ColorPicker from "@/components/ColorPicker";
-import { AppDialog, DialogAction } from "@/components/Dialog";
+import { Dialog, DialogAction } from "@/components/Dialog";
 import Empty from "@/components/Empty";
 import Input from "@/components/Input";
 import Loading from "@/components/Loading";
@@ -378,7 +378,7 @@ export default function UiComponentShowcase({
                     <Button type="primary" onClick={() => setDialogOpen(true)}>
                         Open dialog
                     </Button>
-                    <AppDialog
+                    <Dialog
                         open={dialogOpen}
                         title="Open terminal session"
                         onCancel={() => setDialogOpen(false)}
@@ -408,7 +408,7 @@ export default function UiComponentShowcase({
                             <strong>staging-web-01</strong>. The current profile
                             uses the selected environment and saved passphrase.
                         </p>
-                    </AppDialog>
+                    </Dialog>
                 </section>
 
                 <section className="UiComponentCard">

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { AppDialog } from "@/components/Dialog";
+import { Dialog } from "@/components/Dialog";
 import Loading from "@/components/Loading";
 import readFileAsText from "@/helpers/readFileAsText";
 
@@ -98,7 +98,7 @@ export default function InputTextFromFile({
                 }}
                 {...restProps}
             />
-            <AppDialog
+            <Dialog
                 open={Boolean(preview)}
                 title={preview?.file.name}
                 width={720}
@@ -113,7 +113,7 @@ export default function InputTextFromFile({
                         {preview?.text}
                     </pre>
                 )}
-            </AppDialog>
+            </Dialog>
         </>
     );
 }

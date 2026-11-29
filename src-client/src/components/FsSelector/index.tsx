@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import Button from "@/components/Button";
-import { AppDialog } from "@/components/Dialog";
+import { Dialog } from "@/components/Dialog";
 import useAppStore from "@/store";
 
 import FilesviewLocal from "../Filesview/Local";
@@ -69,7 +69,7 @@ export default function FsSelector({
     }
 
     return (
-        <AppDialog
+        <Dialog
             open={open}
             title={title}
             width={800}
@@ -109,6 +109,6 @@ export default function FsSelector({
                     setSelectedFiles(selected);
                 }}
             />
-        </AppDialog>
+        </Dialog>
     );
 }

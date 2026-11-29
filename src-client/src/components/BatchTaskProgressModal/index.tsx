@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import simpleQueueRun from "simple-queue-run";
 
 import Button from "@/components/Button";
-import { AppDialog } from "@/components/Dialog";
+import { Dialog } from "@/components/Dialog";
 import Progress from "@/components/Progress";
 
 import "./index.css";
@@ -91,7 +91,7 @@ export default function BatchTaskProgressModal<T>({
     }, []);
 
     return (
-        <AppDialog
+        <Dialog
             title={t("batch_task_progress_title")}
             open={Boolean(modalProps.open)}
             dismissible={false}
@@ -136,6 +136,6 @@ export default function BatchTaskProgressModal<T>({
             <div style={{ display: showErrMsg ? "block" : "none" }}>
                 {failsRender?.(failsResult)}
             </div>
-        </AppDialog>
+        </Dialog>
     );
 }

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Button from "@/components/Button";
 import Input from "@/components/Input";
 
-import { AppDialog } from "./index";
+import { Dialog } from "./index";
 
 export interface PromptDialogOptions {
     title: string;
@@ -37,7 +37,7 @@ export function PromptDialog({
     };
 
     return (
-        <AppDialog
+        <Dialog
             open={true}
             title={options.title}
             initialFocus={() => inputRef.current}
@@ -58,6 +58,6 @@ export function PromptDialog({
             ) : (
                 <Input {...inputProps} />
             )}
-        </AppDialog>
+        </Dialog>
     );
 }

@@ -1,5 +1,5 @@
 import {
-    Dialog,
+    Dialog as UiDialog,
     DialogBackdrop,
     DialogClose,
     DialogContent,
@@ -12,7 +12,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 import "./index.css";
 
-export type AppDialogProps = {
+export type DialogProps = {
     open: boolean;
     title: ReactNode;
     children?: ReactNode;
@@ -25,7 +25,7 @@ export type AppDialogProps = {
     onCancel?: () => void;
 };
 
-export function AppDialog({
+export function Dialog({
     open,
     title,
     children,
@@ -36,7 +36,7 @@ export function AppDialog({
     dismissible = true,
     showClose = true,
     onCancel,
-}: AppDialogProps) {
+}: DialogProps) {
     const container =
         typeof document === "undefined"
             ? undefined
@@ -52,7 +52,7 @@ export function AppDialog({
         : undefined;
 
     return (
-        <Dialog
+        <UiDialog
             open={open}
             container={container}
             dismissible={dismissible}
@@ -84,7 +84,7 @@ export function AppDialog({
                     <div className="webssh-dialog-footer">{footer}</div>
                 ) : null}
             </DialogContent>
-        </Dialog>
+        </UiDialog>
     );
 }
 
