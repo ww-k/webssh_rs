@@ -1,6 +1,5 @@
-import { FileTextOutlined, SearchOutlined } from "@ant-design/icons";
+import { SearchOutlined } from "@ant-design/icons";
 import { toast } from "@ui-sdk/react/toast";
-import { Empty } from "antd";
 import {
     type ReactNode,
     useCallback,
@@ -11,6 +10,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 
+import Empty from "@/components/Empty";
 import Input from "@/components/Input";
 import PageLayout from "@/components/PageLayout";
 import Select from "@/components/Select";
@@ -253,15 +253,14 @@ export default function ServerLogs() {
             >
                 {renderedLogs}
                 {renderedLogs.length === 0 &&  (
-                    <span className="WebSSH-ServerLogs-Empty">
-                        <Empty
-                            description={
-                                logs.length > 0
-                                    ? t("server_logs_no_match")
-                                    : t("server_logs_empty")
-                            }
-                        />
-                    </span>
+                    <Empty
+                        className="WebSSH-ServerLogs-Empty"
+                        description={
+                            logs.length > 0
+                                ? t("server_logs_no_match")
+                                : t("server_logs_empty")
+                        }
+                    />
                 )}
             </pre>
         </PageLayout>
