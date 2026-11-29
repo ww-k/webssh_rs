@@ -20,6 +20,7 @@
         "@wterm/dom": "^0.6.0",
         "@wterm/ghostty": "^0.6.0",
         "@wterm/react": "^0.6.0",
+        "ahooks": "^3.11.0",
         "axios": "^1.13.2",
         "clsx": "^2.1.1",
         "i18next": "^25.3.0",
