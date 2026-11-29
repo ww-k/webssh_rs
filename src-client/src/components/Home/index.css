@@ -289,6 +289,57 @@
     margin-left: auto;
 }
 
+.WebSSH-Home-SplitMenu {
+    position: relative;
+}
+
+.WebSSH-Home-SplitMenuArrow {
+    margin-left: 3px;
+    font-size: 9px;
+}
+
+.WebSSH-Home-SplitMenuPopup {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 10;
+    display: flex;
+    min-width: 150px;
+    flex-direction: column;
+    padding: 4px;
+    background: var(--ant-color-bg-elevated);
+    border: 1px solid var(--ant-color-border-secondary);
+    border-radius: 6px;
+    box-shadow: var(--ant-box-shadow-secondary);
+}
+
+.WebSSH-Home-SplitMenuPopup button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 9px;
+    color: var(--ant-color-text);
+    text-align: left;
+    white-space: nowrap;
+    background: transparent;
+    border: 0;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.WebSSH-Home-SplitMenuPopup button:hover,
+.WebSSH-Home-SplitMenuPopup button:focus-visible {
+    background: var(--ant-color-fill-secondary);
+    outline: 0;
+}
+
+.WebSSH-Home-SplitMenuPopup .anticon {
+    color: var(--ant-color-text-secondary);
+    font-size: 15px;
+}
+
 .WebSSH-Home-SplitButton:hover {
     color: var(--ant-color-primary);
     background: var(--ant-color-fill-secondary);

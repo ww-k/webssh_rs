@@ -16,6 +16,7 @@ function Home({ active }: { active: boolean }) {
     const setActiveTabKey = useAppStore((state) => state.setActiveTabKey);
     const addTab = useAppStore((state) => state.addTab);
     const splitView = useAppStore((state) => state.splitView);
+    const splitGridView = useAppStore((state) => state.splitGridView);
     const closeSplitView = useAppStore((state) => state.closeSplitView);
     const removeTab = useAppStore((state) => state.removeTab);
     const removeTabs = useAppStore((state) => state.removeTabs);
@@ -72,6 +73,7 @@ function Home({ active }: { active: boolean }) {
                 activeTabKey={activeTabKey}
                 onAddTab={onAddTab}
                 onSplitView={onSplitView}
+                onSplitGridView={splitGridView}
                 onCloseSplitView={closeSplitView}
                 mountedTabKeys={mountedTabKeys}
                 tabs={tabs}

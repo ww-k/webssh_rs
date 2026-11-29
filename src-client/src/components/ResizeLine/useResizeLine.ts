@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface IMouseMoveInfo {
     moveX: number;
@@ -21,6 +21,14 @@ export default function useResizeLine(
         _seperatorPosition: undefined,
         _containerSize: undefined,
     });
+
+    useEffect(() => {
+        setPosition(initPosition);
+        seperatorPositionRef.current = {
+            _seperatorPosition: undefined,
+            _containerSize: undefined,
+        };
+    }, [initPosition]);
 
     function resizeHandle(e: IMouseMoveInfo) {
         const info = seperatorPositionRef.current;

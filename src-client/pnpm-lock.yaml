@@ -57,8 +57,8 @@ importers:
         specifier: ^4.17.21
         version: 4.17.21
       lucide-react:
-        specifier: ^1.77.0
-        version: 1.77.0(@types/react@19.2.10)(react@19.0.0)
+        specifier: ^1.84.0
+        version: 1.84.0(@types/react@19.2.10)(react@19.0.0)
       moment:
         specifier: ^2.30.1
         version: 2.30.1
@@ -685,8 +685,8 @@ packages:
   lodash@4.17.21:
     resolution: {integrity: sha512-v2kDEe57lecTulaDIuNTPy3Ry4gLGJ6Z1O3vE1krgXZNrsQ+LFTGHVxVjcXPs17LhbZVGedAJv8XZ1tvj5FvSg==}
 
-  lucide-react@1.77.0:
-    resolution: {integrity: sha512-VS6sOi8ZUH1qm6swBL/tpI4xAhB6pFTdHvw3pfCJD+DaTJwpyynVzfOS6mdyMZ+OCdY/GMSQbqinOMOPbNSrQA==}
+  lucide-react@1.84.0:
+    resolution: {integrity: sha512-kTIK/SVxMHW/d7hpjgleufRON3s6iWOvv7w9C8AeGQDYM4tDyWp58xltDHzlh7+x2uydNevrr7FgiAv0/dynLA==}
     peerDependencies:
       '@types/react': '*'
       react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -1360,7 +1360,7 @@ snapshots:
 
   lodash@4.17.21: {}
 
-  lucide-react@1.77.0(@types/react@19.2.10)(react@19.0.0):
+  lucide-react@1.84.0(@types/react@19.2.10)(react@19.0.0):
     dependencies:
       react: 19.0.0
     optionalDependencies:

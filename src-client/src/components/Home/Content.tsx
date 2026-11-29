@@ -1,11 +1,12 @@
 import {
+    AppstoreOutlined,
     CloseOutlined,
-    ColumnHeightOutlined,
-    ColumnWidthOutlined,
     DesktopOutlined,
     PlusOutlined,
+    ColumnWidthOutlined,
+    ColumnHeightOutlined,
 } from "@ant-design/icons";
-import { memo } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { getActiveView } from "./layout";
@@ -18,6 +19,7 @@ interface ContentProps {
     activeTabKey: string;
     onAddTab: () => void;
     onSplitView: (direction: "horizontal" | "vertical") => void;
+    onSplitGridView: () => void;
     onCloseSplitView: () => void;
     mountedTabKeys: ReadonlySet<string>;
     tabs: ITab[];
@@ -27,13 +29,45 @@ const Content = memo(function Content({
     activeTabKey,
     onAddTab,
     onSplitView,
+    onSplitGridView,
     onCloseSplitView,
     mountedTabKeys,
     tabs,
 }: ContentProps) {
     const { t } = useTranslation();
+    const [splitMenuOpen, setSplitMenuOpen] = useState(false);
+    const splitMenuRef = useRef<HTMLDivElement>(null);
+    const splitMenuButtonRef = useRef<HTMLButtonElement>(null);
     const activeTab = tabs.find((tab) => tab.key === activeTabKey);
     const activeView = activeTab ? getActiveView(activeTab) : undefined;
+
+    useEffect(() => {
+        if (!splitMenuOpen) return;
+
+        const handlePointerDown = (event: PointerEvent) => {
+            if (!splitMenuRef.current?.contains(event.target as Node)) {
+                setSplitMenuOpen(false);
+            }
+        };
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                setSplitMenuOpen(false);
+                splitMenuButtonRef.current?.focus();
+            }
+        };
+
+        document.addEventListener("pointerdown", handlePointerDown);
+        document.addEventListener("keydown", handleKeyDown);
+        return () => {
+            document.removeEventListener("pointerdown", handlePointerDown);
+            document.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [splitMenuOpen]);
+
+    const selectSplitView = (action: () => void) => {
+        setSplitMenuOpen(false);
+        action();
+    };
 
     return (
         <section className="WebSSH-Home-Content">
@@ -57,24 +91,61 @@ const Content = memo(function Content({
                     )}
                 </div>
                 <div className="WebSSH-Home-SplitActions">
-                    <button
-                        type="button"
-                        className="WebSSH-Home-SplitButton"
-                        aria-label={t("app_split_horizontal")}
-                        title={t("app_split_horizontal")}
-                        onClick={() => onSplitView("horizontal")}
-                    >
-                        <ColumnWidthOutlined aria-hidden="true" />
-                    </button>
-                    <button
-                        type="button"
-                        className="WebSSH-Home-SplitButton"
-                        aria-label={t("app_split_vertical")}
-                        title={t("app_split_vertical")}
-                        onClick={() => onSplitView("vertical")}
-                    >
-                        <ColumnHeightOutlined aria-hidden="true" />
-                    </button>
+                    <div className="WebSSH-Home-SplitMenu" ref={splitMenuRef}>
+                        <button
+                            ref={splitMenuButtonRef}
+                            type="button"
+                            className="WebSSH-Home-SplitButton"
+                            aria-label={t("app_split_view")}
+                            aria-expanded={splitMenuOpen}
+                            aria-haspopup="menu"
+                            title={t("app_split_view")}
+                            onClick={() => setSplitMenuOpen((open) => !open)}
+                        >
+                            <ColumnWidthOutlined />
+                        </button>
+                        {splitMenuOpen ? (
+                            <div
+                                className="WebSSH-Home-SplitMenuPopup"
+                                role="menu"
+                            >
+                                <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() =>
+                                        selectSplitView(() =>
+                                            onSplitView("horizontal"),
+                                        )
+                                    }
+                                >
+                                    <ColumnWidthOutlined />
+                                    {t("app_split_horizontal")}
+                                </button>
+                                <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() =>
+                                        selectSplitView(() =>
+                                            onSplitView("vertical"),
+                                        )
+                                    }
+                                >
+                                    <ColumnHeightOutlined />
+                                    {t("app_split_vertical")}
+                                </button>
+                                <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() =>
+                                        selectSplitView(onSplitGridView)
+                                    }
+                                >
+                                    <AppstoreOutlined aria-hidden="true" />
+                                    {t("app_split_grid")}
+                                </button>
+                            </div>
+                        ) : null}
+                    </div>
                     {activeTab?.child1 || activeTab?.child2 ? (
                         <button
                             type="button"

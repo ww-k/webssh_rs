@@ -12,6 +12,11 @@ body,
     font-size: var(--ant-font-size, 14px);
 }
 
+.lucide-icon {
+    width: 16px;
+    height: 16px;
+}
+
 .WebSSH-Stack {
     display: flex;
     align-items: center;

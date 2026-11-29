@@ -73,6 +73,7 @@ type AppStore = {
     setActiveChildKey: (key: string) => void;
     addTab: () => string;
     splitView: (direction?: "horizontal" | "vertical") => void;
+    splitGridView: () => void;
     closeSplitView: () => void;
     removeTab: (key: string) => void;
     removeTabs: (keys: string[]) => void;
@@ -568,6 +569,59 @@ const useAppStore = create<AppStore>((set) => {
                     ...tab,
                     ...layout,
                     activeChildKey: newView.key,
+                }));
+                return {
+                    activeTabKey: root.key,
+                    tabs: updatedTabs,
+                };
+            }),
+        splitGridView: () =>
+            set((state) => {
+                const root = state.tabs.find(
+                    (tab) => tab.key === state.activeTabKey,
+                );
+                if (!root) return state;
+                const childKey = getRootChildKey(root);
+                const current = findNode(root, childKey);
+                if (!current || getChildren(current).length > 0) return state;
+
+                const currentLeaf = { ...current, key: nanoid() };
+                delete currentLeaf.activeChildKey;
+
+                const createGridSplit = (child1: ITab, child2: ITab) => {
+                    const split: ITab = {
+                        ...current,
+                        key: nanoid(),
+                        direction: "vertical",
+                        ratio: 50,
+                        child1,
+                        child2,
+                    };
+                    delete split.path;
+                    delete split.state;
+                    delete split.activeChildKey;
+                    return split;
+                };
+
+                const nextView1 = createView();
+                const nextView2 = createView();
+                const nextView3 = createView();
+                const grid: ITab = {
+                    ...current,
+                    direction: "horizontal",
+                    ratio: 50,
+                    child1: createGridSplit(currentLeaf, nextView1),
+                    child2: createGridSplit(nextView2, nextView3),
+                };
+                delete grid.path;
+                delete grid.state;
+                delete grid.activeChildKey;
+
+                const layout = mapNode(root, current.key, () => grid);
+                const updatedTabs = updateRoot(state.tabs, root.key, (tab) => ({
+                    ...tab,
+                    ...layout,
+                    activeChildKey: nextView3.key,
                 }));
                 return {
                     activeTabKey: root.key,
