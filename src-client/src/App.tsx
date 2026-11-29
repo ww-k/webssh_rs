@@ -1,11 +1,6 @@
-import { ConfigProvider, Layout, theme } from "antd";
 import { useCallback, useEffect, useLayoutEffect } from "react";
 
 import "./App.css";
-
-import enUS from "antd/locale/en_US";
-import zhCN from "antd/locale/zh_CN";
-import { useTranslation } from "react-i18next";
 
 import useAppStore from "@/store";
 import { applyThemeToRoot } from "@/theme";
@@ -20,9 +15,7 @@ import SshConnections from "./components/SshConnections";
 import SshKnownHosts from "./components/SshKnownHosts";
 import Transfer from "./components/Transfer";
 
-const { Content } = Layout;
 export default function App() {
-    const { i18n } = useTranslation();
     const appTheme = useAppStore((state) => state.theme);
     const setTheme = useAppStore((state) => state.setTheme);
     const sidebarCollapsed = useAppStore((state) => state.sidebarCollapsed);
@@ -89,28 +82,15 @@ export default function App() {
     );
 
     return (
-        <ConfigProvider
-            locale={i18n.resolvedLanguage?.startsWith("zh") ? zhCN : enUS}
-            theme={{
-                cssVar: {},
-                hashed: false,
-                algorithm:
-                    appTheme === "dark"
-                        ? theme.darkAlgorithm
-                        : theme.defaultAlgorithm,
-            }}
-        >
-            <Layout
-                className="WebSSH-Root-Layout"
-                style={{ height: "100vh", flexDirection: "row" }}
-            >
+        <>
+            <div className="WebSSH-Root-Layout">
                 <Sidebar
                     activeMenuKey={activeMenuKey}
                     collapsed={sidebarCollapsed}
                     onCollapse={setSidebarCollapsed}
                     onMenuClick={handleMenuClick}
                 />
-                <Content className="WebSSH-Root-Content">
+                <div className="WebSSH-Root-Content">
                     <Home active={activeMenuKey === "home"} />
                     {activeMenuKey === "transfer" && <Transfer />}
                     {activeMenuKey === "ssh_connections" && <SshConnections />}
@@ -118,9 +98,9 @@ export default function App() {
                     {activeMenuKey === "server_logs" && <ServerLogs />}
                     {activeMenuKey === "ssh_known_hosts" && <SshKnownHosts />}
                     {activeMenuKey === "settings" && <Settings />}
-                </Content>
-            </Layout>
+                </div>
+            </div>
             <AppOverlayHost />
-        </ConfigProvider>
+        </>
     );
 }

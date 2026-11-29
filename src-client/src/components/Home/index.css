@@ -130,10 +130,10 @@
 .WebSSH-Home-TabList {
     flex: 1;
     min-height: 0;
-    overflow-y: auto;
 }
 
 .WebSSH-Home-Tab {
+    box-sizing: border-box;
     position: relative;
     display: grid;
     grid-template-columns: 34px minmax(0, 1fr);
