@@ -2,15 +2,21 @@ import { toast } from "@ui-sdk/react/toast";
 import { Check, Info, Moon, Plus, Search, Sparkles, Sun } from "lucide-react";
 import { useState } from "react";
 
+import Autocomplete from "@/components/Autocomplete";
 import Button from "@/components/Button";
+import ColorPicker from "@/components/ColorPicker";
 import { AppDialog, DialogAction } from "@/components/Dialog";
+import Empty from "@/components/Empty";
 import Input from "@/components/Input";
 import Loading from "@/components/Loading";
+import NumberInput from "@/components/NumberInput";
 import Popconfirm from "@/components/Popconfirm";
 import Progress from "@/components/Progress";
 import Segmented from "@/components/Segmented";
 import Select from "@/components/Select";
+import Switch from "@/components/Switch";
 import Tooltip from "@/components/Tooltip";
+import { TypographyText } from "@/components/Typography";
 
 import type { ResolvedTheme } from "@/store";
 
@@ -33,8 +39,13 @@ export default function UiComponentShowcase({
     onThemeChange,
 }: UiComponentShowcaseProps) {
     const [inputValue, setInputValue] = useState("workspace");
+    const [directory, setDirectory] = useState("workspace");
     const [password, setPassword] = useState("ssh-secret");
     const [environment, setEnvironment] = useState<string | null>("staging");
+    const [port, setPort] = useState<number | null>(2222);
+    const [accentColor, setAccentColor] = useState("#1677ff");
+    const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+    const [showEmptyState, setShowEmptyState] = useState(true);
     const [progress, setProgress] = useState(68);
     const [density, setDensity] = useState("comfortable");
     const [loading, setLoading] = useState(false);
@@ -83,7 +94,7 @@ export default function UiComponentShowcase({
                     >
                         {theme === "dark" ? "Light theme" : "Dark theme"}
                     </Button>
-                    <span>8 components</span>
+                    <span>14 components</span>
                     <span className="UiComponentShowcaseMetaDot" />
                     <span>Interactive examples</span>
                 </div>
@@ -493,6 +504,227 @@ export default function UiComponentShowcase({
                         <div className="UiComponentValuePreview">
                             <span>Selected density</span>
                             <strong>{density}</strong>
+                        </div>
+                    </div>
+                </section>
+
+                <section className="UiComponentCard">
+                    <div className="UiComponentCardHeading">
+                        <div>
+                            <p className="UiComponentCardKicker">09 / Forms</p>
+                            <h2>Autocomplete</h2>
+                        </div>
+                        <span className="UiComponentCardSource">
+                            components/Autocomplete
+                        </span>
+                    </div>
+                    <p className="UiComponentCardDescription">
+                        Suggest existing workspace directories while keeping the
+                        field editable and clearable.
+                    </p>
+                    <div className="UiComponentFormStack">
+                        <label>
+                            <span>Workspace directory</span>
+                            <Autocomplete
+                                allowClear
+                                options={[
+                                    { label: "workspace", value: "workspace" },
+                                    { label: "staging", value: "staging" },
+                                    {
+                                        label: "production",
+                                        value: "production",
+                                    },
+                                    { label: "archive", value: "archive" },
+                                ]}
+                                value={directory}
+                                onChange={setDirectory}
+                                placeholder="Choose a directory"
+                            />
+                        </label>
+                        <div className="UiComponentValuePreview">
+                            <span>Current value</span>
+                            <strong>{directory || "None"}</strong>
+                        </div>
+                    </div>
+                </section>
+
+                <section className="UiComponentCard">
+                    <div className="UiComponentCardHeading">
+                        <div>
+                            <p className="UiComponentCardKicker">10 / Forms</p>
+                            <h2>NumberInput</h2>
+                        </div>
+                        <span className="UiComponentCardSource">
+                            components/NumberInput
+                        </span>
+                    </div>
+                    <p className="UiComponentCardDescription">
+                        Edit bounded numeric values with keyboard input and
+                        compact increment controls.
+                    </p>
+                    <div className="UiComponentFormStack">
+                        <label>
+                            <span>SSH port</span>
+                            <NumberInput
+                                aria-label="SSH port"
+                                min={1}
+                                max={65535}
+                                value={port}
+                                onChange={setPort}
+                                placeholder="22"
+                            />
+                        </label>
+                        <div className="UiComponentValuePreview">
+                            <span>Port to connect</span>
+                            <strong>{port ?? "None"}</strong>
+                        </div>
+                    </div>
+                </section>
+
+                <section className="UiComponentCard">
+                    <div className="UiComponentCardHeading">
+                        <div>
+                            <p className="UiComponentCardKicker">
+                                11 / Controls
+                            </p>
+                            <h2>Switch</h2>
+                        </div>
+                        <span className="UiComponentCardSource">
+                            components/Switch
+                        </span>
+                    </div>
+                    <p className="UiComponentCardDescription">
+                        Toggle a persistent preference with checked, disabled,
+                        and loading states.
+                    </p>
+                    <div className="UiComponentSwitchDemo">
+                        <div className="UiComponentSwitchRow">
+                            <div>
+                                <strong>Connection notifications</strong>
+                                <span>
+                                    Show a toast when a session is ready.
+                                </span>
+                            </div>
+                            <Switch
+                                aria-label="Connection notifications"
+                                checked={notificationsEnabled}
+                                onCheckedChange={setNotificationsEnabled}
+                            />
+                        </div>
+                        <div className="UiComponentExampleRow">
+                            <Switch
+                                aria-label="Loading switch"
+                                loading
+                                checked
+                            />
+                            <span className="UiComponentHint">
+                                Saving preference
+                            </span>
+                        </div>
+                    </div>
+                </section>
+
+                <section className="UiComponentCard">
+                    <div className="UiComponentCardHeading">
+                        <div>
+                            <p className="UiComponentCardKicker">
+                                12 / Appearance
+                            </p>
+                            <h2>ColorPicker</h2>
+                        </div>
+                        <span className="UiComponentCardSource">
+                            components/ColorPicker
+                        </span>
+                    </div>
+                    <p className="UiComponentCardDescription">
+                        Pick a theme color with a visual swatch, hue slider, and
+                        editable hexadecimal value.
+                    </p>
+                    <div className="UiComponentColorDemo">
+                        <ColorPicker
+                            aria-label="Accent color"
+                            showText
+                            value={accentColor}
+                            onChange={setAccentColor}
+                        />
+                        <div className="UiComponentValuePreview">
+                            <span>Accent color</span>
+                            <strong>{accentColor}</strong>
+                        </div>
+                    </div>
+                </section>
+
+                <section className="UiComponentCard">
+                    <div className="UiComponentCardHeading">
+                        <div>
+                            <p className="UiComponentCardKicker">
+                                13 / Feedback
+                            </p>
+                            <h2>Empty</h2>
+                        </div>
+                        <span className="UiComponentCardSource">
+                            components/Empty
+                        </span>
+                    </div>
+                    <p className="UiComponentCardDescription">
+                        Give an empty collection a clear, quiet explanation
+                        without introducing another panel.
+                    </p>
+                    <div className="UiComponentEmptyDemo">
+                        {showEmptyState ? (
+                            <Empty description="No saved sessions" />
+                        ) : (
+                            <span className="UiComponentHint">
+                                Session list has content
+                            </span>
+                        )}
+                    </div>
+                    <Button
+                        size="small"
+                        onClick={() => setShowEmptyState((value) => !value)}
+                    >
+                        {showEmptyState
+                            ? "Show populated state"
+                            : "Show empty state"}
+                    </Button>
+                </section>
+
+                <section className="UiComponentCard UiComponentCardWide">
+                    <div className="UiComponentCardHeading">
+                        <div>
+                            <p className="UiComponentCardKicker">
+                                14 / Content
+                            </p>
+                            <h2>Typography</h2>
+                        </div>
+                        <span className="UiComponentCardSource">
+                            components/Typography
+                        </span>
+                    </div>
+                    <p className="UiComponentCardDescription">
+                        Keep supporting text consistent with code styling,
+                        truncation, and one-click copy actions.
+                    </p>
+                    <div className="UiComponentTypographyDemo">
+                        <div>
+                            <TypographyText copyable={{}}>
+                                Connected to staging-web-01
+                            </TypographyText>
+                        </div>
+                        <div>
+                            <TypographyText code copyable={{}}>
+                                ssh staging-web-01 -p 2222
+                            </TypographyText>
+                        </div>
+                        <div className="UiComponentTypographyEllipsis">
+                            <TypographyText
+                                ellipsis={{ tooltip: "Full host fingerprint" }}
+                                copyable={{
+                                    text: "SHA256:4V9j8ZqK2wX7hP0mY6sT3cL1nR5dF8gB",
+                                }}
+                            >
+                                SHA256:4V9j8ZqK2wX7hP0mY6sT3cL1nR5dF8gB
+                            </TypographyText>
                         </div>
                     </div>
                 </section>

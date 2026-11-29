@@ -172,6 +172,82 @@
     font-weight: 500;
 }
 
+.UiComponentSwitchDemo,
+.UiComponentColorDemo,
+.UiComponentEmptyDemo {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.UiComponentSwitchRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px;
+    background: var(--ant-color-fill-quaternary);
+    border: 1px solid var(--ant-color-border-secondary);
+    border-radius: 6px;
+}
+
+.UiComponentSwitchRow > div {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.UiComponentSwitchRow strong {
+    color: var(--ant-color-text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.UiComponentSwitchRow span,
+.UiComponentHint {
+    color: var(--ant-color-text-tertiary);
+    font-size: 12px;
+}
+
+.UiComponentColorDemo {
+    align-items: flex-start;
+}
+
+.UiComponentEmptyDemo {
+    align-items: center;
+    justify-content: center;
+    min-height: 112px;
+    margin-bottom: 16px;
+    background: var(--ant-color-fill-quaternary);
+    border: 1px dashed var(--ant-color-border);
+    border-radius: 6px;
+}
+
+.UiComponentTypographyDemo {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.UiComponentTypographyDemo > div {
+    min-width: 0;
+    padding: 12px;
+    background: var(--ant-color-fill-quaternary);
+    border: 1px solid var(--ant-color-border-secondary);
+    border-radius: 6px;
+}
+
+.UiComponentTypographyEllipsis {
+    overflow: hidden;
+}
+
+@media (max-width: 820px) {
+    .UiComponentTypographyDemo {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 .UiComponentToastGrid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
