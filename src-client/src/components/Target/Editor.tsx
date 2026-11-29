@@ -1,11 +1,12 @@
 import { InfoCircleOutlined } from "@ant-design/icons";
-import { AutoComplete, Form } from "antd";
+import { Form } from "antd";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import "./Editor.css";
 
 import { getTargetList, postTargetAdd, postTargetUpdate } from "@/api";
+import Autocomplete from "@/components/Autocomplete";
 import Button from "@/components/Button";
 import { AppDialog } from "@/components/Dialog";
 import Input from "@/components/Input";
@@ -100,7 +101,7 @@ export default function TargetEditor({
                     <Input placeholder={t("target_name_placeholder")} />
                 </Form.Item>
                 <Form.Item name="directory" label={t("target_directory")}>
-                    <AutoComplete
+                    <Autocomplete
                         allowClear
                         options={directoryOptions}
                         placeholder={t("target_directory_placeholder")}
@@ -133,11 +134,7 @@ export default function TargetEditor({
                     <Input placeholder="Host" />
                 </Form.Item>
                 <Form.Item name="port" label={t("target_port")}>
-                    <NumberInput
-                        min={1}
-                        max={65535}
-                        placeholder="22"
-                    />
+                    <NumberInput min={1} max={65535} placeholder="22" />
                 </Form.Item>
                 <Form.Item
                     name="user"

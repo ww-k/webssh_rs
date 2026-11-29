@@ -1,0 +1,109 @@
+.WebSSH-AutocompleteField {
+    position: relative;
+    width: 100%;
+}
+
+.WebSSH-AutocompleteInput {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    height: 32px;
+    padding: 4px 11px;
+    color: var(--ant-color-text, #141414);
+    font: inherit;
+    font-size: var(--ant-font-size, 14px);
+    background: var(--ant-color-bg-container, #fff);
+    border: 1px solid var(--ant-color-border, #d9d9d9);
+    border-radius: var(--ant-border-radius, 6px);
+    outline: none;
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
+}
+
+.WebSSH-AutocompleteClear {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    color: var(--ant-color-text-quaternary, rgb(0 0 0 / 25%));
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    transform: translateY(-50%);
+}
+
+.WebSSH-AutocompleteClear:hover {
+    color: var(--ant-color-text, #141414);
+}
+
+.WebSSH-AutocompleteInput::placeholder {
+    color: var(--ant-color-text-placeholder, rgb(0 0 0 / 25%));
+    opacity: 1;
+}
+
+.WebSSH-AutocompleteInput.has-clear {
+    padding-right: 36px;
+}
+
+.WebSSH-AutocompleteInput:hover,
+.WebSSH-AutocompleteInput[data-open] {
+    border-color: var(--ant-color-primary-hover, #4096ff);
+}
+
+.WebSSH-AutocompleteInput:focus,
+.WebSSH-AutocompleteInput:focus-visible {
+    border-color: var(--ant-color-primary, #1677ff);
+    box-shadow: 0 0 0 2px var(--ant-color-primary-bg, rgb(5 145 255 / 10%));
+}
+
+.WebSSH-AutocompleteInput:disabled {
+    color: var(--ant-color-text-disabled, rgb(0 0 0 / 25%));
+    cursor: not-allowed;
+    background: var(--ant-color-bg-container-disabled, rgb(0 0 0 / 4%));
+}
+
+.WebSSH-AutocompleteContent {
+    z-index: 1050;
+    min-width: var(--anchor-width);
+    max-height: 280px;
+    padding: 4px;
+    overflow-y: auto;
+    color: var(--ant-color-text);
+    background: var(--ant-color-bg-elevated);
+    border: 1px solid var(--ant-color-border-secondary);
+    border-radius: 6px;
+    box-shadow: var(--ant-box-shadow-secondary);
+}
+
+.WebSSH-AutocompleteList {
+    display: grid;
+    gap: 2px;
+}
+
+[data-slot="autocomplete-item"] {
+    min-height: 30px;
+    padding: 5px 8px;
+    color: var(--ant-color-text);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+[data-slot="autocomplete-item"][data-highlighted] {
+    background: var(--ant-color-fill-secondary);
+}
+
+[data-slot="autocomplete-empty"] {
+    padding: 8px;
+    color: var(--ant-color-text-tertiary);
+    font-size: 12px;
+}
+
+[data-slot="autocomplete-empty"]:not([data-empty]) {
+    display: none;
+}
