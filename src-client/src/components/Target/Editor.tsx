@@ -1,5 +1,5 @@
 import { InfoCircleOutlined } from "@ant-design/icons";
-import { AutoComplete, Form, InputNumber } from "antd";
+import { AutoComplete, Form } from "antd";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -9,6 +9,7 @@ import { getTargetList, postTargetAdd, postTargetUpdate } from "@/api";
 import Button from "@/components/Button";
 import { AppDialog } from "@/components/Dialog";
 import Input from "@/components/Input";
+import NumberInput from "@/components/NumberInput";
 import Select from "@/components/Select";
 import Tooltip from "@/components/Tooltip";
 import { validateCertContent } from "@/helpers/validateCertContent";
@@ -132,11 +133,10 @@ export default function TargetEditor({
                     <Input placeholder="Host" />
                 </Form.Item>
                 <Form.Item name="port" label={t("target_port")}>
-                    <InputNumber
+                    <NumberInput
                         min={1}
                         max={65535}
                         placeholder="22"
-                        style={{ width: "100%" }}
                     />
                 </Form.Item>
                 <Form.Item

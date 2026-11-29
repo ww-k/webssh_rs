@@ -99,7 +99,7 @@
     gap: 12px;
 }
 
-.WebSSH-Settings-TerminalColor .ant-color-picker-trigger {
+.WebSSH-Settings-TerminalColor .WebSSH-ColorPickerTrigger {
     justify-content: flex-start;
 }
 

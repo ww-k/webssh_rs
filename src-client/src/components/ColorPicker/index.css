@@ -1,0 +1,166 @@
+.WebSSH-ColorPicker {
+    display: inline-block;
+    color: var(--ant-color-text, #141414);
+    font: inherit;
+    font-size: var(--ant-font-size, 14px);
+}
+
+.WebSSH-ColorPickerTrigger {
+    display: inline-flex;
+    min-width: 0;
+    height: 32px;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    padding: 4px 8px;
+    border: 1px solid var(--ant-color-border, #d9d9d9);
+    border-radius: var(--ant-border-radius, 6px);
+    color: inherit;
+    cursor: pointer;
+    background: var(--ant-color-bg-container, #fff);
+    font: inherit;
+    text-align: left;
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
+}
+
+.WebSSH-ColorPickerTrigger:hover:not(:disabled) {
+    border-color: var(--ant-color-primary-hover, #4096ff);
+}
+
+.WebSSH-ColorPickerTrigger:focus-visible {
+    border-color: var(--ant-color-primary, #1677ff);
+    outline: none;
+    box-shadow: 0 0 0 2px var(--ant-color-primary-bg, rgb(5 145 255 / 10%));
+}
+
+.WebSSH-ColorPickerTrigger:disabled {
+    color: var(--ant-color-text-disabled, rgb(0 0 0 / 25%));
+    cursor: not-allowed;
+    background: var(--ant-color-bg-container-disabled, rgb(0 0 0 / 4%));
+}
+
+[data-slot="color-picker-swatch"].WebSSH-ColorPickerSwatch {
+    flex: 0 0 auto;
+}
+
+[data-slot="color-picker-swatch"].WebSSH-ColorPickerSwatch {
+    width: 22px;
+    height: 22px;
+    box-sizing: border-box;
+    border: 1px solid rgb(0 0 0 / 18%);
+    border-radius: 4px;
+    background: var(--color-picker-color);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 25%);
+}
+
+.WebSSH-ColorPickerText {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+[data-slot="popover-content"].WebSSH-ColorPickerContent {
+    z-index: 1070;
+    width: 248px;
+    padding: 12px;
+    color: var(--ant-color-text, #141414);
+    background: var(--ant-color-bg-elevated, #fff);
+    border: 1px solid var(--ant-color-border, #d9d9d9);
+    border-radius: var(--ant-border-radius-lg, 8px);
+    box-shadow:
+        0 6px 16px 0 rgb(0 0 0 / 8%),
+        0 3px 6px -4px rgb(0 0 0 / 12%),
+        0 9px 28px 8px rgb(0 0 0 / 5%);
+}
+
+[data-slot="color-picker-area"].WebSSH-ColorPickerArea {
+    position: relative;
+    width: 100%;
+    height: 172px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--color-area-background);
+}
+
+[data-slot="color-picker-area-thumb"].WebSSH-ColorPickerAreaThumb {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    box-sizing: border-box;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    outline: 1px solid rgb(0 0 0 / 35%);
+    transform: translate(-50%, -50%);
+}
+
+[data-slot="color-picker-slider"].WebSSH-ColorPickerSlider {
+    position: relative;
+    width: 100%;
+    height: 14px;
+    margin-top: 12px;
+    border-radius: 999px;
+    background: var(--color-slider-background);
+}
+
+[data-slot="color-picker-slider-thumb"].WebSSH-ColorPickerSliderThumb {
+    position: absolute;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    box-sizing: border-box;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    outline: 1px solid rgb(0 0 0 / 35%);
+    transform: translate(-50%, -50%);
+}
+
+.WebSSH-ColorPickerInputRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.WebSSH-ColorPickerInput {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    box-sizing: border-box;
+    padding: 4px 8px;
+    border: 1px solid var(--ant-color-border, #d9d9d9);
+    border-radius: var(--ant-border-radius, 6px);
+    outline: none;
+    color: inherit;
+    background: var(--ant-color-bg-container, #fff);
+    font: inherit;
+}
+
+.WebSSH-ColorPickerInput:focus-visible {
+    border-color: var(--ant-color-primary, #1677ff);
+    box-shadow: 0 0 0 2px var(--ant-color-primary-bg, rgb(5 145 255 / 10%));
+}
+
+.WebSSH-ColorPickerEyeDropper {
+    display: inline-flex;
+    width: 24px;
+    height: 24px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    color: var(--ant-color-text-tertiary, rgb(0 0 0 / 45%));
+    cursor: pointer;
+    background: transparent;
+}
+
+.WebSSH-ColorPickerEyeDropper:hover:not(:disabled) {
+    color: var(--ant-color-text, #141414);
+}
+
+.WebSSH-ColorPickerEyeDropper:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}

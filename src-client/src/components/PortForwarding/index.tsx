@@ -6,7 +6,7 @@ import {
     ReloadOutlined,
 } from "@ant-design/icons";
 import { toast } from "@ui-sdk/react/toast";
-import { Form, InputNumber } from "antd";
+import { Form } from "antd";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -24,6 +24,7 @@ import Button from "@/components/Button";
 import DataTable, { type DataTableColumn } from "@/components/DataTable";
 import { AppDialog } from "@/components/Dialog";
 import Input from "@/components/Input";
+import NumberInput from "@/components/NumberInput";
 import PageLayout from "@/components/PageLayout";
 import Popconfirm from "@/components/Popconfirm";
 import Select from "@/components/Select";
@@ -433,9 +434,8 @@ export default function PortForwarding() {
                                 },
                             ]}
                         >
-                            <InputNumber
+                            <NumberInput
                                 controls={false}
-                                style={{ width: "100%" }}
                             />
                         </Form.Item>
                     </div>
@@ -468,9 +468,8 @@ export default function PortForwarding() {
                                 },
                             ]}
                         >
-                            <InputNumber
+                            <NumberInput
                                 controls={false}
-                                style={{ width: "100%" }}
                             />
                         </Form.Item>
                     </div>

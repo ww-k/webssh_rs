@@ -13,13 +13,14 @@ import {
     UploadOutlined,
 } from "@ant-design/icons";
 import { toast } from "@ui-sdk/react/toast";
-import { ColorPicker, InputNumber } from "antd";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import "./index.css";
 
 import Button from "@/components/Button";
+import ColorPicker from "@/components/ColorPicker";
+import NumberInput from "@/components/NumberInput";
 import Segmented from "@/components/Segmented";
 import Select from "@/components/Select";
 import Switch from "@/components/Switch";
@@ -148,6 +149,7 @@ export default function Settings() {
                         {t(label)}
                     </span>
                     <ColorPicker
+                        aria-label={t(label)}
                         style={{ width: 130 }}
                         value={terminalThemes[mode][key]}
                         showText
@@ -155,7 +157,7 @@ export default function Settings() {
                             setTerminalThemeColor(
                                 mode,
                                 key,
-                                color.toRgbString(),
+                                color,
                             )
                         }
                     />
@@ -490,7 +492,7 @@ export default function Settings() {
                             </span>
                         </div>
                         <div className="WebSSH-Stack">
-                            <InputNumber
+                            <NumberInput
                                 min={1}
                                 max={65535}
                                 precision={0}
