@@ -4,7 +4,6 @@ import {
     ReloadOutlined,
 } from "@ant-design/icons";
 import { toast } from "@ui-sdk/react/toast";
-import { Tag } from "antd";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -123,17 +122,23 @@ export default function SshConnections() {
                     connection.closed ? 2 : connection.expired ? 1 : 0,
                 width: 80,
                 cell: (_, connection) => {
-                    const color = connection.closed
-                        ? "default"
+                    const status = connection.closed
+                        ? "closed"
                         : connection.expired
-                          ? "warning"
-                          : "success";
+                          ? "expiring"
+                          : "active";
                     const label = connection.closed
                         ? t("ssh_connections_status_closed")
                         : connection.expired
                           ? t("ssh_connections_status_expiring")
                           : t("ssh_connections_status_active");
-                    return <Tag color={color}>{label}</Tag>;
+                    return (
+                        <span
+                            className={`WebSSH-SshConnectionsStatus WebSSH-SshConnectionsStatus-${status}`}
+                        >
+                            {label}
+                        </span>
+                    );
                 },
             },
             {

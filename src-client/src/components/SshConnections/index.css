@@ -1,0 +1,15 @@
+.WebSSH-SshConnectionsStatus {
+    font-weight: 500;
+}
+
+.WebSSH-SshConnectionsStatus-active {
+    color: var(--ant-color-success);
+}
+
+.WebSSH-SshConnectionsStatus-expiring {
+    color: var(--ant-color-warning);
+}
+
+.WebSSH-SshConnectionsStatus-closed {
+    color: var(--ant-color-text-tertiary);
+}
