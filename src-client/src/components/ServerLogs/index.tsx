@@ -251,16 +251,16 @@ export default function ServerLogs() {
                 }}
                 ref={outputRef}
             >
-                {visibleLogs.length ? (
-                    renderedLogs
-                ) : logs.length ? (
+                {renderedLogs}
+                {renderedLogs.length === 0 &&  (
                     <span className="WebSSH-ServerLogs-Empty">
-                        <Empty description={t("server_logs_no_match")} />
-                    </span>
-                ) : (
-                    <span className="WebSSH-ServerLogs-Empty">
-                        <FileTextOutlined />
-                        <Empty description={t("server_logs_empty")} />
+                        <Empty
+                            description={
+                                logs.length > 0
+                                    ? t("server_logs_no_match")
+                                    : t("server_logs_empty")
+                            }
+                        />
                     </span>
                 )}
             </pre>
