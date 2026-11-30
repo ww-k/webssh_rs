@@ -26,6 +26,9 @@ if (existsSync(resolve(projectRoot, ".env"))) {
 }
 const isDebugBuild = process.argv.includes("--debug");
 const noBundle = process.argv.includes("--no-bundle");
+const electronBuilderArgs = process.argv.slice(2).filter(
+  (arg) => arg !== "--debug" && arg !== "--no-bundle",
+);
 
 const env = {
   ...process.env,
@@ -69,7 +72,6 @@ cpSync(
   resolve(serverResources, serverBinary),
 );
 
-const electronBuilderArgs = [];
 if (process.env.ELECTRON_OVERRIDE_DIST_PATH) {
   electronBuilderArgs.push(
     `-c.electronDist=${resolve(

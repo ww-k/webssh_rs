@@ -41,7 +41,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build desktop app
-        run: pnpm build
+        run: pnpm build -- --publish=never
 
       - name: Upload installers
         uses: actions/upload-artifact@v5
