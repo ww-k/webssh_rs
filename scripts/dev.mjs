@@ -54,14 +54,6 @@ if (mode === "mock") {
 const isWin32 = process.platform === "win32";
 
 function ensureDependencies(directory) {
-  const dependencyPath = resolve(projectRoot, directory, "node_modules");
-  try {
-    lstatSync(dependencyPath);
-    return;
-  } catch (_err) {
-    // Install below.
-  }
-
   const result = spawnSync("pnpm", ["install"], {
     cwd: resolve(projectRoot, directory),
     env: baseEnv,
