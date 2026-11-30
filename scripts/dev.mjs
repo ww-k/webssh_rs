@@ -172,8 +172,11 @@ function processStdio(name, child) {
     process.stdout.write(`[${name}]`);
     process.stderr.write(data); // 直接写入原始数据
   });
-  child.on("exit", (code) => {
-    console.log(`[${name}] process exited with code ${code}`);
+  child.on("exit", (code, signal) => {
+    const status = signal
+      ? `signal ${signal}`
+      : `code ${code ?? "unknown"}`;
+    console.log(`[${name}] process exited with ${status}`);
   });
   child.on("error", (error) => {
     console.error(`[${name}] Failed`, error);
