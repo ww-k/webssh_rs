@@ -4,7 +4,11 @@
     "version": "0.6.0",
     "private": true,
     "description": "Shrug desktop application",
-    "author": "ww-k",
+    "homepage": "https://github.com/ww-k/webssh_rs",
+    "author": {
+        "name": "ww-k",
+        "email": "kevinwon1985@qq.com"
+    },
     "main": "main.cjs",
     "scripts": {
         "dev": "electron --no-sandbox --disable-gpu --disable-gpu-sandbox .",
@@ -51,13 +55,6 @@
             }
         ],
         "asar": true,
-        "publish": [
-            {
-                "provider": "github",
-                "owner": "ww-k",
-                "repo": "webssh_rs"
-            }
-        ],
         "mac": {
             "target": [
                 "dmg"
@@ -92,7 +89,8 @@
                 "rpm"
             ],
             "category": "Development",
-            "icon": "assets/icon.png"
+            "icon": "assets/icon.png",
+            "maintainer": "ww-k <kevinwon1985@qq.com>"
         }
     }
 }
