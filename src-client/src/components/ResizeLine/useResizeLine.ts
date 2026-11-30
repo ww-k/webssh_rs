@@ -12,6 +12,7 @@ export default function useResizeLine(
     initPosition: number,
     getContainer: () => HTMLElement,
     direction: "h" | "v" = "h",
+    onPositionChange?: (position: number) => void,
 ): [number, (mouseMoveInfo: IMouseMoveInfo) => void, () => void] {
     const [position, setPosition] = useState(initPosition);
     const seperatorPositionRef = useRef<{
@@ -21,6 +22,8 @@ export default function useResizeLine(
         _seperatorPosition: undefined,
         _containerSize: undefined,
     });
+    const onPositionChangeRef = useRef(onPositionChange);
+    onPositionChangeRef.current = onPositionChange;
 
     useEffect(() => {
         setPosition(initPosition);
@@ -42,16 +45,15 @@ export default function useResizeLine(
         if (!info._seperatorPosition || !info._containerSize) return;
 
         const move = direction === "h" ? e.moveY : e.moveX;
-        setPosition(
-            Math.max(
-                0,
-                Math.min(
-                    100,
-                    info._seperatorPosition +
-                        (move * 100) / info._containerSize,
-                ),
+        const nextPosition = Math.max(
+            0,
+            Math.min(
+                100,
+                info._seperatorPosition + (move * 100) / info._containerSize,
             ),
         );
+        setPosition(nextPosition);
+        onPositionChangeRef.current?.(nextPosition);
     }
 
     function resizeDoneHandle() {

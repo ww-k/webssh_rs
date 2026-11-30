@@ -12,20 +12,65 @@ interface TabPaneProps {
     className?: string;
 }
 
-const SplitNode = memo(function SplitNode({
-    className,
-    style,
-    node,
-    activeChildKey,
-    ariaHidden,
-}: {
-    className?: string;
-    style?: React.CSSProperties;
-    node: ITab;
-    activeChildKey: string;
-    ariaHidden?: boolean;
-}) {
-    const setActiveChildKey = useAppStore((state) => state.setActiveChildKey);
+interface PaneRect {
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+}
+
+interface LeafLayout {
+    tab: ITab;
+    rect: PaneRect;
+}
+
+function getLeafLayouts(node: ITab, rect: PaneRect, layouts: LeafLayout[]) {
+    if (!node.child1 && !node.child2) {
+        layouts.push({ tab: node, rect });
+        return;
+    }
+
+    const ratio = Math.max(15, Math.min(85, node.ratio ?? 50)) / 100;
+    const first = node.child1;
+    const second = node.child2;
+    if (!first && second) {
+        getLeafLayouts(second, rect, layouts);
+        return;
+    }
+    if (first && !second) {
+        getLeafLayouts(first, rect, layouts);
+        return;
+    }
+    if (!first || !second) return;
+
+    if (node.direction === "horizontal") {
+        const firstWidth = rect.width * ratio;
+        getLeafLayouts(first, { ...rect, width: firstWidth }, layouts);
+        getLeafLayouts(
+            second,
+            {
+                ...rect,
+                left: rect.left + firstWidth,
+                width: rect.width - firstWidth,
+            },
+            layouts,
+        );
+    } else {
+        const firstHeight = rect.height * ratio;
+        getLeafLayouts(first, { ...rect, height: firstHeight }, layouts);
+        getLeafLayouts(
+            second,
+            {
+                ...rect,
+                top: rect.top + firstHeight,
+                height: rect.height - firstHeight,
+            },
+            layouts,
+        );
+    }
+}
+
+const SplitNode = memo(function SplitNode({ node }: { node: ITab }) {
     const setSplitRatio = useAppStore((state) => state.setSplitRatio);
     const containerRef = useRef<HTMLDivElement>(null);
     const horizontal = node.direction === "horizontal";
@@ -34,33 +79,24 @@ const SplitNode = memo(function SplitNode({
         ratio,
         () => containerRef.current as HTMLElement,
         horizontal ? "v" : "h",
+        (nextPosition) => setSplitRatio(node.key, nextPosition / 100),
     );
 
     if (!node.child1 && !node.child2) {
-        return (
-            <ChildPane
-                active={node.key === activeChildKey}
-                tab={node}
-                className={className}
-                style={style}
-                onMouseDown={() => setActiveChildKey(node.key)}
-            />
-        );
+        return <div className="WebSSH-Home-SplitPart" />;
     }
 
     return (
         <div
             ref={containerRef}
-            className={`WebSSH-Home-Split WebSSH-Home-Split-${horizontal ? "horizontal" : "vertical"}${className ? ` ${className}` : ""}`}
-            style={style}
-            aria-hidden={ariaHidden}
+            className={`WebSSH-Home-Split WebSSH-Home-Split-${horizontal ? "horizontal" : "vertical"}`}
         >
-            <SplitNode
-                node={node.child1 as ITab}
-                activeChildKey={activeChildKey}
+            <div
                 className="WebSSH-Home-SplitPart"
                 style={{ flex: `${position / 100} 1 0` }}
-            />
+            >
+                <SplitNode node={node.child1 as ITab} />
+            </div>
             <ResizeLine
                 direction={horizontal ? "v" : "h"}
                 className="WebSSH-Home-SplitResize"
@@ -70,12 +106,44 @@ const SplitNode = memo(function SplitNode({
                     setSplitRatio(node.key, position / 100);
                 }}
             />
-            <SplitNode
-                node={node.child2 as ITab}
-                activeChildKey={activeChildKey}
+            <div
                 className="WebSSH-Home-SplitPart"
                 style={{ flex: `${1 - position / 100} 1 0` }}
-            />
+            >
+                <SplitNode node={node.child2 as ITab} />
+            </div>
+        </div>
+    );
+});
+
+const PaneContent = memo(function PaneContent({
+    activeChildKey,
+    tab,
+}: {
+    activeChildKey: string;
+    tab: ITab;
+}) {
+    const setActiveChildKey = useAppStore((state) => state.setActiveChildKey);
+    const layouts: LeafLayout[] = [];
+    getLeafLayouts(tab, { left: 0, top: 0, width: 100, height: 100 }, layouts);
+
+    return (
+        <div className="WebSSH-Home-PaneContent">
+            {layouts.map(({ tab: leaf, rect }) => (
+                <ChildPane
+                    key={leaf.viewKey ?? leaf.key}
+                    active={leaf.key === activeChildKey}
+                    tab={leaf}
+                    style={{
+                        position: "absolute",
+                        left: `${rect.left}%`,
+                        top: `${rect.top}%`,
+                        width: `${rect.width}%`,
+                        height: `${rect.height}%`,
+                    }}
+                    onMouseDown={() => setActiveChildKey(leaf.key)}
+                />
+            ))}
         </div>
     );
 });
@@ -85,18 +153,17 @@ const TabPane = memo(function TabPane({
     tab,
     className,
 }: TabPaneProps) {
-    if (!tab.child1 && !tab.child2) {
-        return <ChildPane active={active} tab={tab} className={className} />;
-    }
-
     const activeChildKey = tab.activeChildKey ?? tab.key;
+    const isSplit = Boolean(tab.child1 || tab.child2);
+
     return (
-        <SplitNode
-            className={className}
+        <div
+            className={`WebSSH-Home-Pane${active ? " is-active" : ""}${className ? ` ${className}` : ""}`}
             aria-hidden={!active}
-            node={tab}
-            activeChildKey={activeChildKey}
-        />
+        >
+            <PaneContent activeChildKey={activeChildKey} tab={tab} />
+            {isSplit ? <SplitNode node={tab} /> : null}
+        </div>
     );
 });
 

@@ -21,7 +21,9 @@ const TabPanes = memo(function TabPanes({
                 .filter((tab) => mountedTabKeys.has(tab.key))
                 .map((tab) => (
                     <TabPane
-                        className={`WebSSH-Home-Pane${tab.key === activeTabKey ? " is-active" : ""}`}
+                        className={
+                            tab.key === activeTabKey ? "is-active" : undefined
+                        }
                         key={tab.key}
                         active={tab.key === activeTabKey}
                         tab={tab}

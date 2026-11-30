@@ -19,6 +19,7 @@
 
 .terminalFavoriteDirectoryMenuBox {
     position: relative;
+    line-height: 100%;
 }
 
 .terminalFavoriteDirectoryMenu {

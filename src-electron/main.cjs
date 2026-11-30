@@ -31,6 +31,9 @@ let isQuitting = false;
 app.on("ready", () => {
     const singleInstanceLock = app.requestSingleInstanceLock();
     if (!singleInstanceLock) {
+        console.error(
+            "Another Shrug instance is already running; the single-instance lock is unavailable. Close the production build before starting the development build.",
+        );
         app.quit();
         return;
     }

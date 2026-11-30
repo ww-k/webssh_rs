@@ -134,7 +134,10 @@ export default function Terminal({
             ? value
             : undefined;
     }, [tab.state?.initialCwd]);
-    const terminalId = useMemo(() => `terminal-${tab.key}`, [tab.key]);
+    const terminalId = useMemo(
+        () => `terminal-${tab.viewKey ?? tab.key}`,
+        [tab.key, tab.viewKey],
+    );
     const terminalControllerRef = useRef<TerminalController>();
     const terminalElementRef = useRef<HTMLDivElement>(null);
     const terminalEventsRef = useRef<TerminalControllerEvents>();

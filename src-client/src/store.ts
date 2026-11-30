@@ -22,6 +22,8 @@ export type TargetDoubleClickAction = "ssh" | "sftp";
 
 export interface ITab {
     key: string;
+    /** Stable identity for the view component across layout changes. */
+    viewKey?: string;
     label: string;
     direction: "horizontal" | "vertical";
     ratio: number;
@@ -266,8 +268,10 @@ function serializeTerminalThemes(
 }
 
 function createView(label = i18n.t("app_tab_new"), path = "/"): ITab {
+    const key = nanoid();
     return {
-        key: nanoid(),
+        key,
+        viewKey: key,
         direction: "horizontal",
         ratio: 100,
         label,
@@ -392,6 +396,14 @@ function normalizeTabNode(value: unknown): ITab | undefined {
               : 50;
     return {
         key: value.key,
+        ...(isLeaf
+            ? {
+                  viewKey:
+                      typeof value.viewKey === "string"
+                          ? value.viewKey
+                          : value.key,
+              }
+            : {}),
         label,
         direction,
         ratio: isLeaf
@@ -419,6 +431,7 @@ function normalizeSavedTab(value: unknown): ITab | undefined {
 function serializeTab(node: ITab): Record<string, unknown> {
     const serialized: Record<string, unknown> = {
         key: node.key,
+        ...(node.viewKey ? { viewKey: node.viewKey } : {}),
         label: node.label,
         direction: node.direction,
         ratio: getChildren(node).length
@@ -564,6 +577,7 @@ const useAppStore = create<AppStore>((set) => {
                 delete split.path;
                 delete split.state;
                 delete split.activeChildKey;
+                delete split.viewKey;
                 const layout = mapNode(root, current.key, () => split);
                 const updatedTabs = updateRoot(state.tabs, root.key, (tab) => ({
                     ...tab,
@@ -600,6 +614,7 @@ const useAppStore = create<AppStore>((set) => {
                     delete split.path;
                     delete split.state;
                     delete split.activeChildKey;
+                    delete split.viewKey;
                     return split;
                 };
 
@@ -616,6 +631,7 @@ const useAppStore = create<AppStore>((set) => {
                 delete grid.path;
                 delete grid.state;
                 delete grid.activeChildKey;
+                delete grid.viewKey;
 
                 const layout = mapNode(root, current.key, () => grid);
                 const updatedTabs = updateRoot(state.tabs, root.key, (tab) => ({
@@ -643,12 +659,13 @@ const useAppStore = create<AppStore>((set) => {
                     tab.key === root.key
                         ? {
                               ...nextRoot,
+                              key: root.key,
                               activeChildKey: firstLeaf(nextRoot).key,
                           }
                         : tab,
                 );
                 return {
-                    activeTabKey: nextRoot.key,
+                    activeTabKey: root.key,
                     tabs,
                 };
             }),
@@ -695,6 +712,9 @@ const useAppStore = create<AppStore>((set) => {
                 const cloneLayout = (node: ITab): ITab => ({
                     ...node,
                     key: nanoid(),
+                    ...(node.child1 || node.child2
+                        ? { viewKey: undefined }
+                        : { viewKey: nanoid() }),
                     ...(node.child1
                         ? { child1: cloneLayout(node.child1) }
                         : {}),
