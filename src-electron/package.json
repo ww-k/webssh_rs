@@ -1,6 +1,7 @@
 {
     "name": "webssh_rs_electron",
     "productName": "Shrug",
+    "desktopName": "Shrug",
     "version": "0.6.0",
     "private": true,
     "description": "Shrug desktop application",
@@ -90,7 +91,8 @@
             ],
             "category": "Development",
             "icon": "assets/icon.png",
-            "maintainer": "ww-k <kevinwon1985@qq.com>"
+            "maintainer": "ww-k <kevinwon1985@qq.com>",
+            "syncDesktopName": true
         }
     }
 }
