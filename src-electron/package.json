@@ -63,7 +63,12 @@
                 "dmg"
             ],
             "category": "public.app-category.developer-tools",
-            "icon": "assets/icon.icns"
+            "icon": "assets/icon.icns",
+            "identity": null,
+            "notarize": false
+        },
+        "dmg": {
+            "sign": false
         },
         "win": {
             "target": [
