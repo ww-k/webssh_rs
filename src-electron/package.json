@@ -92,7 +92,8 @@
             "category": "Development",
             "icon": "assets/icon.png",
             "maintainer": "ww-k <kevinwon1985@qq.com>",
-            "syncDesktopName": true
+            "syncDesktopName": true,
+            "artifactName": "Shrug-${version}-${arch}.${ext}"
         }
     }
 }
