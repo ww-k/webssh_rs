@@ -22,10 +22,12 @@ export default function useResizeLine(
         _seperatorPosition: undefined,
         _containerSize: undefined,
     });
+    const resizingRef = useRef(false);
     const onPositionChangeRef = useRef(onPositionChange);
     onPositionChangeRef.current = onPositionChange;
 
     useEffect(() => {
+        if (resizingRef.current) return;
         setPosition(initPosition);
         seperatorPositionRef.current = {
             _seperatorPosition: undefined,
@@ -37,6 +39,7 @@ export default function useResizeLine(
         const info = seperatorPositionRef.current;
         const container = getContainer();
         if (info._seperatorPosition === undefined && container) {
+            resizingRef.current = true;
             info._seperatorPosition = position;
             const rect = container.getBoundingClientRect();
             info._containerSize = direction === "h" ? rect.height : rect.width;
@@ -57,6 +60,7 @@ export default function useResizeLine(
     }
 
     function resizeDoneHandle() {
+        resizingRef.current = false;
         seperatorPositionRef.current._seperatorPosition = undefined;
     }
 
