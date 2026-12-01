@@ -2,7 +2,7 @@
     "name": "webssh_rs_electron",
     "productName": "Shrug",
     "desktopName": "Shrug",
-    "version": "0.6.0",
+    "version": "0.7.0",
     "private": true,
     "description": "Shrug desktop application",
     "homepage": "https://github.com/ww-k/webssh_rs",
