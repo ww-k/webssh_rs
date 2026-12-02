@@ -1,15 +1,10 @@
 .filesviewBase {
     position: relative;
-    border: 1px solid var(--ant-color-border);
-    border-radius: 6px;
+    border-top: 1px solid var(--ant-color-border);
+    border-radius: 0;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    background-color: var(--ant-color-bg-container);
-}
-
-.filesviewBase:focus-within {
-    box-shadow: 0 0 0 2px var(--ant-control-outline);
 }
 
 .filesviewBaseFilelist {

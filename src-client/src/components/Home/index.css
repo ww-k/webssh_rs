@@ -398,6 +398,16 @@
     overflow: hidden;
 }
 
+.WebSSH-Home-Pane.is-split .WebSSH-Home-ChildPane.is-active::after {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    box-shadow: inset 0 0 8px 3px var(--ant-color-primary-bg);
+    border-radius: 6px;
+    content: "";
+    pointer-events: none;
+}
+
 .WebSSH-Home-Split {
     position: absolute;
     inset: 0;
@@ -435,23 +445,20 @@
 .WebSSH-Home-Split > .WebSSH-Home-SplitResize {
     position: relative;
     z-index: 2;
-    flex: 0 0 4px;
+    flex: 0 0 1px;
     pointer-events: auto;
 }
 
 .WebSSH-Home-Split-horizontal > .WebSSH-Home-SplitResize {
-    width: 4px;
+    width: 1px;
     height: 100%;
+    background-color: var(--ant-color-border);
 }
 
 .WebSSH-Home-Split-vertical > .WebSSH-Home-SplitResize {
     width: 100%;
-    height: 4px;
-}
-
-.WebSSH-Home-ChildPane {
-    width: 100%;
-    height: 100%;
+    height: 1px;
+    background-color: var(--ant-color-border);
 }
 
 .WebSSH-Home-Empty {

@@ -158,7 +158,7 @@ const TabPane = memo(function TabPane({
 
     return (
         <div
-            className={`WebSSH-Home-Pane${active ? " is-active" : ""}${className ? ` ${className}` : ""}`}
+            className={`WebSSH-Home-Pane ${isSplit ? " is-split" : ""}${className ? ` ${className}` : ""}`}
             aria-hidden={!active}
         >
             <PaneContent activeChildKey={activeChildKey} tab={tab} />
