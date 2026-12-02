@@ -1,15 +1,9 @@
 import {
     CloseCircleFilled,
-    DesktopOutlined,
     DoubleLeftOutlined,
-    DownloadOutlined,
     DownOutlined,
-    FileTextOutlined,
     FolderOpenOutlined,
     FolderOutlined,
-    HomeOutlined,
-    LaptopOutlined,
-    ReloadOutlined,
     SearchOutlined,
     StarFilled,
     StarOutlined,
@@ -34,11 +28,9 @@ import {
 } from "@/api";
 import { getFilePath, isSftpFileUri } from "@/helpers/file_uri";
 
-import FavoritesDirOutlined from "../icons/FavoritesDirOutlined";
 import {
     appendFavoriteDirectoryMenuItem,
     favoriteDirectoryToMenuItem,
-    getFavoriteDirectoryDefaultKind,
     getFavoriteDirectoryDefaultName,
     getFavoriteDirectoryLocation,
 } from "./favorite_directory";
@@ -125,6 +117,8 @@ interface IState {
     searchValue: string;
 }
 
+const BREADCRUMB_LEFT_OFFSET = 0;
+
 export default class Pathbar extends Component<IProps, IState> {
     /** nodejs path 模块 */
     path: typeof path;
@@ -166,7 +160,7 @@ export default class Pathbar extends Component<IProps, IState> {
             routes,
             history,
             isFocus: false,
-            breadcrumbLeft: 5,
+            breadcrumbLeft: BREADCRUMB_LEFT_OFFSET,
             favoriteDirectoryMenuVisible: false,
             favoriteDirectoriesLoaded: false,
             favoriteDirectories: [],
@@ -202,9 +196,8 @@ export default class Pathbar extends Component<IProps, IState> {
             this.getFavoriteDirectories();
         }
         this._onLanguageChanged = () => {
-            this.setState(
-                { routes: this.generateRoutes(this.props.cwd) },
-                () => this.resizeViewThrottle(),
+            this.setState({ routes: this.generateRoutes(this.props.cwd) }, () =>
+                this.resizeViewThrottle(),
             );
         };
         i18n.on("languageChanged", this._onLanguageChanged);
@@ -270,7 +263,6 @@ export default class Pathbar extends Component<IProps, IState> {
             enableSearch,
         } = this.props;
         const {
-            historyOpen,
             editorValue,
             searchValue,
             routes,
@@ -311,7 +303,7 @@ export default class Pathbar extends Component<IProps, IState> {
                 className={rootCls}
                 onClick={this.handleClickOutside.bind(this)}
             >
-                {enableFavoriteDirectoryIcon || hiddenRoutes.length > 0 ? (
+                {hiddenRoutes.length > 0 ? (
                     <div className="pathbarFavoriteDirectoryMenuBox">
                         <button
                             type="button"
@@ -327,14 +319,10 @@ export default class Pathbar extends Component<IProps, IState> {
                                 this,
                             )}
                         >
-                            {!favoriteDirectoryMenuVisible ? (
-                                breadcrumbLeft < 5 ? (
-                                    <DoubleLeftOutlined />
-                                ) : (
-                                    <FavoritesDirOutlined />
-                                )
-                            ) : (
+                            {favoriteDirectoryMenuVisible ? (
                                 <DownOutlined />
+                            ) : (
+                                <DoubleLeftOutlined />
                             )}
                         </button>
                         <ul
@@ -359,57 +347,6 @@ export default class Pathbar extends Component<IProps, IState> {
                                     </div>
                                 </li>
                             ))}
-                            {favoriteDirectories.length > 0 && (
-                                <li>
-                                    <ul className="pathbarDropdownMenuFavoriteDirectoryMenu">
-                                        {favoriteDirectories.map((item) => {
-                                            const defaultKind =
-                                                getFavoriteDirectoryDefaultKind(
-                                                    item,
-                                                );
-                                            const name = defaultKind
-                                                ? i18n.t(
-                                                      `pathbar_favorite_directory_default_${defaultKind}`,
-                                                  )
-                                                : item.name;
-                                            let icon = <FolderOutlined />;
-                                            switch (defaultKind) {
-                                                case "/":
-                                                    icon = <LaptopOutlined />;
-                                                    break;
-                                                case "Home":
-                                                    icon = <HomeOutlined />;
-                                                    break;
-                                                case "Desktop":
-                                                    icon = <DesktopOutlined />;
-                                                    break;
-                                                case "Documents":
-                                                    icon = <FileTextOutlined />;
-                                                    break;
-                                                case "Downloads":
-                                                    icon = <DownloadOutlined />;
-                                                    break;
-                                            }
-
-                                            return (
-                                                <li key={item.path}>
-                                                    <div
-                                                        onClick={(e) => {
-                                                            e.preventDefault();
-                                                            this.favoriteDirectoryItemClickHandle(
-                                                                item.path,
-                                                            );
-                                                        }}
-                                                    >
-                                                        {icon}
-                                                        {name}
-                                                    </div>
-                                                </li>
-                                            );
-                                        })}
-                                    </ul>
-                                </li>
-                            )}
                         </ul>
                     </div>
                 ) : null}
@@ -633,23 +570,14 @@ export default class Pathbar extends Component<IProps, IState> {
                                 </button>
                             </Popconfirm>
                         )}
-                        <button
-                            type="button"
-                            className={classNames({
-                                "pathbarDropdownBtn pathbarHistoryBtn": true,
-                                hover: historyOpen,
-                            })}
-                            title={i18n.t("pathbar_history")}
-                            aria-label={i18n.t("pathbar_history")}
-                            onClick={this.btnHistoryClickHandle.bind(this)}
-                        >
-                            <DownOutlined />
-                        </button>
                     </div>
                     <ul
                         className="pathbarDropdownMenu"
                         style={{
-                            display: historyOpen ? "block" : "none",
+                            display:
+                                isFocus && history.length > 0
+                                    ? "block"
+                                    : "none",
                         }}
                     >
                         {history.map((item) => (
@@ -657,8 +585,10 @@ export default class Pathbar extends Component<IProps, IState> {
                                 <div
                                     key={item.path}
                                     className="pathbarRouteNameLink"
+                                    onMouseDown={(e) => e.preventDefault()}
                                     onClick={(e) => {
                                         e.preventDefault();
+                                        e.stopPropagation();
                                         this.historyItemClickHandle(item.path);
                                     }}
                                 >
@@ -668,13 +598,6 @@ export default class Pathbar extends Component<IProps, IState> {
                         ))}
                     </ul>
                 </div>
-                <button
-                    className="pathbarIconBtn"
-                    type="button"
-                    onClick={this.btnRefreshClickHandle.bind(this)}
-                >
-                    <ReloadOutlined />
-                </button>
                 {enableSearch && (
                     <div className="pathbarInputSearch">
                         <input
@@ -748,7 +671,7 @@ export default class Pathbar extends Component<IProps, IState> {
                 }
                 breadcrumbLeft = -(breadcrumbWidth - visible);
             } else {
-                breadcrumbLeft = 5;
+                breadcrumbLeft = BREADCRUMB_LEFT_OFFSET;
             }
             this.setState({ breadcrumbLeft });
             this.getHiddenLink(breadcrumbLeft);
@@ -850,7 +773,7 @@ export default class Pathbar extends Component<IProps, IState> {
                         dirListLoading: false,
                         dirListLoadingMsg: "",
                         dirListLeft:
-                            breadcrumbLeft < 0
+                            breadcrumbLeft < BREADCRUMB_LEFT_OFFSET
                                 ? newDirListLeft + breadcrumbLeft
                                 : newDirListLeft,
                     },
@@ -867,7 +790,7 @@ export default class Pathbar extends Component<IProps, IState> {
                         dirListLoading: true,
                         dirListLoadingMsg: "",
                         dirListLeft:
-                            breadcrumbLeft < 0
+                            breadcrumbLeft < BREADCRUMB_LEFT_OFFSET
                                 ? newDirListLeft + breadcrumbLeft
                                 : newDirListLeft,
                     },
@@ -904,7 +827,7 @@ export default class Pathbar extends Component<IProps, IState> {
         if (breadcrumbLeft === undefined) {
             breadcrumbLeft = this.state.breadcrumbLeft;
         }
-        if (breadcrumbLeft >= 5) {
+        if (breadcrumbLeft >= BREADCRUMB_LEFT_OFFSET) {
             if (this.state.hiddenRoutes.length > 0) {
                 this.setState({
                     hiddenRoutes: [],
@@ -1105,7 +1028,10 @@ export default class Pathbar extends Component<IProps, IState> {
     }
 
     editorFocusHandle() {
-        this.setState({ isFocus: true });
+        this.setState({
+            isFocus: true,
+            historyOpen: this.state.history.length > 0,
+        });
     }
 
     editorBlurHandle() {
@@ -1222,9 +1148,7 @@ export default class Pathbar extends Component<IProps, IState> {
                     location.targetId,
                 )
             ) {
-                toast.error(
-                    i18n.t("pathbar_favorite_directory_update_failed"),
-                );
+                toast.error(i18n.t("pathbar_favorite_directory_update_failed"));
             }
         } finally {
             if (
@@ -1308,9 +1232,7 @@ export default class Pathbar extends Component<IProps, IState> {
                     location.targetId,
                 )
             ) {
-                toast.error(
-                    i18n.t("pathbar_favorite_directory_update_failed"),
-                );
+                toast.error(i18n.t("pathbar_favorite_directory_update_failed"));
             }
         } finally {
             if (
@@ -1339,6 +1261,8 @@ export default class Pathbar extends Component<IProps, IState> {
 
         this.setState({
             historyOpen: false,
+            isFocus: false,
+            editorValue: this.generateEditorValue(path),
         });
     }
 
@@ -1354,20 +1278,16 @@ export default class Pathbar extends Component<IProps, IState> {
         });
     }
 
-    favoriteDirectoryItemClickHandle(item: string) {
-        const { onChange } = this.props;
-        const path = item;
-        onChange?.(path);
-
-        this.setState({
-            favoriteDirectoryMenuVisible: false,
-        });
-    }
-
-    handleClickOutside() {
+    handleClickOutside(event?: MouseEvent | React.MouseEvent) {
         console.log("Pathbar: @handleClickOutside", this.state.isFocus);
+        const target = event?.target;
+        const insidePathbar =
+            target instanceof Node && this.rootElRef.current?.contains(target);
         this.setState({
-            historyOpen: false,
+            historyOpen:
+                this.state.isFocus && insidePathbar
+                    ? this.state.historyOpen
+                    : false,
             favoriteDirectoryMenuVisible: false,
             dirList: [],
             activedIndex: null,

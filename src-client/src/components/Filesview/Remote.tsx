@@ -25,12 +25,16 @@ export default function FilesviewRemote({
     tabKey,
     targetId,
     showAllFiles = false,
+    favoritePath,
+    refreshToken = 0,
 }: {
     baseUrl: string;
     initialCwd?: string;
     tabKey: string;
     targetId: number;
     showAllFiles?: boolean;
+    favoritePath?: string;
+    refreshToken?: number;
 }) {
     const [favoriteDirectoriesInitialized, setFavoriteDirectoriesInitialized] =
         useState(false);
@@ -84,6 +88,10 @@ export default function FilesviewRemote({
         changeCwd(uri);
     });
 
+    useEffect(() => {
+        if (favoritePath) setCwdUri(favoritePath);
+    }, [favoritePath, setCwdUri]);
+
     const {
         data: files = [],
         loading,
@@ -109,6 +117,10 @@ export default function FilesviewRemote({
         previousShowAllFiles.current = showAllFiles;
         if (cwd) void getCwdFiles().catch(() => undefined);
     }, [showAllFiles, cwd, getCwdFiles]);
+
+    useEffect(() => {
+        if (refreshToken > 0 && cwd) void getCwdFiles().catch(() => undefined);
+    }, [refreshToken, cwd, getCwdFiles]);
 
     const getHome = useMemoizedFn(() => getSftpUserDirHome(targetId));
     const getDirs = useMemoizedFn(async (fileUrl: string) => {

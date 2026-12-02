@@ -69,8 +69,7 @@ export default function FilesviewBase({
     const setCopyData = useAppStore((state) => state.setCopyData);
     const searching = useMemo(() => isSearchUri(cwd), [cwd]);
     const homeRequested = useRef(false);
-    const loadedCwd = useRef<string>();
-
+    const loadedCwd = useRef<string | undefined>(undefined);
     // biome-ignore lint/correctness/useExhaustiveDependencies: just init run
     useEffect(() => {
         if (cwd) return;
