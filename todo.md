@@ -6,4 +6,4 @@
 - [] [feat] tailf模式，增加一个暂停实时刷新的开关，方便查看已有内容
 - [] [feat] 主页支持分割视图
 - [] [bug] monaco-editor 查找框旁边的图标按钮显示异常
-- [] [bug] 主页tab拆分后，已存在的panel也重新挂载了，特别是ssh terminal，重置了
+- [] [improve] terminal和filesview中的收藏目录列表 提取为一个公共组件
