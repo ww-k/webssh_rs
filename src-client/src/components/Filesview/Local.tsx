@@ -72,8 +72,10 @@ export default function FilesviewLocal({
 
     const setCwdPath = useMemoizedFn((path: string) => {
         const nextPath = normalizeLocalPath(path);
+        if (cwd && cwd !== nextPath) {
+            pushPathHistory(cwd);
+        }
         setCwd(nextPath);
-        pushPathHistory(nextPath);
         onCwdChange?.(nextPath);
         onSelecteChange?.([]);
     });

@@ -76,9 +76,11 @@ export default function FilesviewRemote({
         });
     });
     const changeCwd = useMemoizedFn((uri: string) => {
+        if (cwd && cwd !== uri) {
+            pushPathHistory(cwd);
+        }
         setCwd(uri);
         setTabState(tabKey, { cwd: uri });
-        pushPathHistory(uri);
     });
     const setCwdUri = useMemoizedFn((pathOrUri: string) => {
         let uri = pathOrUri;
