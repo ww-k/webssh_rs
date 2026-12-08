@@ -700,11 +700,15 @@ const useAppStore = create<AppStore>((set) => {
                 };
             }),
         renameTab: (key: string, label: string) =>
-            set((state) => ({
-                tabs: state.tabs.map((tab) =>
-                    tab.key === key ? { ...tab, label } : tab,
-                ),
-            })),
+            set((state) => {
+                const root = findRootTab(state.tabs, key);
+                if (!root) return state;
+                return {
+                    tabs: updateRoot(state.tabs, root.key, (tab) =>
+                        mapNode(tab, key, (node) => ({ ...node, label })),
+                    ),
+                };
+            }),
         duplicateTab: (key: string) =>
             set((state) => {
                 const tab = state.tabs.find((item) => item.key === key);

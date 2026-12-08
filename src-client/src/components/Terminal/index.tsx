@@ -101,7 +101,7 @@ export default function Terminal({
     >("connecting");
     const [copyNotificationVisible, setCopyNotificationVisible] =
         useState(false);
-    const copyNotificationTimerRef = useRef<number>();
+    const copyNotificationTimerRef = useRef<number>(null);
     const copyNotificationHoveredRef = useRef(false);
     const copyNotificationExpiresAtRef = useRef(0);
     const copyNotificationRemainingRef = useRef(2200);
@@ -116,11 +116,11 @@ export default function Terminal({
         () => `terminal-${tab.viewKey ?? tab.key}`,
         [tab.key, tab.viewKey],
     );
-    const terminalControllerRef = useRef<TerminalController>();
+    const terminalControllerRef = useRef<TerminalController>(null);
     const terminalElementRef = useRef<HTMLDivElement>(null);
-    const terminalEventsRef = useRef<TerminalControllerEvents>();
+    const terminalEventsRef = useRef<TerminalControllerEvents>(null);
     const initialCwdRestoredRef = useRef(false);
-    const terminalContextMenuDestroyRef = useRef<(() => void) | undefined>();
+    const terminalContextMenuDestroyRef = useRef<(() => void) | undefined>(null);
     const targetId = useMemo(() => {
         const match = path.match(/^\/terminal\/(\d+)/);
         return match ? Number.parseInt(match[1], 10) : undefined;
@@ -135,7 +135,7 @@ export default function Terminal({
     const clearCopyNotificationTimer = useCallback(() => {
         if (copyNotificationTimerRef.current) {
             window.clearTimeout(copyNotificationTimerRef.current);
-            copyNotificationTimerRef.current = undefined;
+            copyNotificationTimerRef.current = null;
         }
     }, []);
 
@@ -148,7 +148,7 @@ export default function Terminal({
         copyNotificationTimerRef.current = window.setTimeout(() => {
             setCopyNotificationVisible(false);
             copyNotificationRemainingRef.current = 0;
-            copyNotificationTimerRef.current = undefined;
+            copyNotificationTimerRef.current = null;
         }, remaining);
     }, [clearCopyNotificationTimer]);
 
@@ -353,7 +353,6 @@ export default function Terminal({
     }, [syncTerminalActive]);
 
     const handleTerminalLoad = useCallback(() => {
-        syncTerminal();
         syncTerminalActive();
 
         if (initialCwd && !initialCwdRestoredRef.current) {
@@ -368,7 +367,7 @@ export default function Terminal({
         if (active) {
             terminalControllerRef.current?.handleCommand("focus");
         }
-    }, [active, initialCwd, syncTerminal, syncTerminalActive]);
+    }, [active, initialCwd, syncTerminalActive]);
 
     // biome-ignore lint/correctness/useExhaustiveDependencies: Keep one controller for each terminal id.
     useEffect(() => {
@@ -377,7 +376,7 @@ export default function Terminal({
             return () => {
                 if (terminalControllerRef.current) {
                     terminalControllerRef.current.destroy();
-                    terminalControllerRef.current = undefined;
+                    terminalControllerRef.current = null;
                 }
             };
         }
@@ -407,6 +406,10 @@ export default function Terminal({
         handleTerminalLoad();
     }, [handleTerminalLoad]);
 
+    useEffect(() => {
+        syncTerminal();
+    }, [syncTerminal]);
+
     const reconnect = useCallback(() => {
         setConnectionStatus("connecting");
         terminalControllerRef.current?.reconnect();
@@ -414,14 +417,13 @@ export default function Terminal({
 
     useEffect(() => {
         const timeoutId = window.setTimeout(() => {
-            syncTerminal();
             if (!active) return;
             console.log("Terminal active", active);
             terminalControllerRef.current?.handleCommand("focus");
         }, 100);
 
         return () => window.clearTimeout(timeoutId);
-    }, [active, syncTerminal]);
+    }, [active]);
 
     return (
         <div className="terminalView">

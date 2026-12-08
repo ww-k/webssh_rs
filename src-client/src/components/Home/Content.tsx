@@ -1,13 +1,16 @@
 import {
     AppstoreOutlined,
     CloseOutlined,
-    DesktopOutlined,
-    PlusOutlined,
-    ColumnWidthOutlined,
     ColumnHeightOutlined,
+    ColumnWidthOutlined,
+    DesktopOutlined,
+    EditOutlined,
+    PlusOutlined,
 } from "@ant-design/icons";
 import { memo, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+
+import Input from "@/components/Input";
 
 import { getActiveView } from "./layout";
 import TabPanes from "./TabPanes";
@@ -22,6 +25,7 @@ interface ContentProps {
     onSplitGridView: () => void;
     onCloseSplitView: () => void;
     mountedTabKeys: ReadonlySet<string>;
+    renameTab: (key: string, label: string) => void;
     tabs: ITab[];
 }
 
@@ -32,14 +36,28 @@ const Content = memo(function Content({
     onSplitGridView,
     onCloseSplitView,
     mountedTabKeys,
+    renameTab,
     tabs,
 }: ContentProps) {
     const { t } = useTranslation();
     const [splitMenuOpen, setSplitMenuOpen] = useState(false);
+    const [editingTitleKey, setEditingTitleKey] = useState<string>();
+    const [titleDraft, setTitleDraft] = useState("");
     const splitMenuRef = useRef<HTMLDivElement>(null);
     const splitMenuButtonRef = useRef<HTMLButtonElement>(null);
+    const titleInputRef = useRef<HTMLInputElement>(null);
+    const ignoreTitleBlurRef = useRef(false);
     const activeTab = tabs.find((tab) => tab.key === activeTabKey);
     const activeView = activeTab ? getActiveView(activeTab) : undefined;
+    const activeTitle = activeView?.label ?? activeTab?.label ?? "";
+    const activeTitleKey = activeView?.key ?? activeTab?.key;
+    const editingTitle = editingTitleKey === activeTitleKey;
+
+    useEffect(() => {
+        if (!editingTitle) return;
+        titleInputRef.current?.focus();
+        titleInputRef.current?.select();
+    }, [editingTitle]);
 
     useEffect(() => {
         if (!splitMenuOpen) return;
@@ -69,6 +87,27 @@ const Content = memo(function Content({
         action();
     };
 
+    const startEditingTitle = () => {
+        if (!activeTitleKey) return;
+        ignoreTitleBlurRef.current = false;
+        setTitleDraft(activeTitle);
+        setEditingTitleKey(activeTitleKey);
+    };
+
+    const cancelEditingTitle = () => {
+        ignoreTitleBlurRef.current = true;
+        setEditingTitleKey(undefined);
+        setTitleDraft("");
+    };
+
+    const commitTitle = () => {
+        ignoreTitleBlurRef.current = true;
+        const label = titleDraft.trim();
+        if (activeTitleKey && label) renameTab(activeTitleKey, label);
+        setEditingTitleKey(undefined);
+        setTitleDraft("");
+    };
+
     return (
         <section className="WebSSH-Home-Content">
             <header className="WebSSH-Home-ContentHeader">
@@ -80,9 +119,62 @@ const Content = memo(function Content({
                                     activeView?.path ?? activeTab.path ?? "/",
                                 )}
                             </span>
-                            <span className="WebSSH-Home-ContentTitle">
-                                {activeView?.label ?? activeTab.label}
-                            </span>
+                            {editingTitle ? (
+                                <Input
+                                    ref={titleInputRef}
+                                    aria-label={t("app_tab_rename")}
+                                    className="WebSSH-Home-ContentTitleInput"
+                                    size="small"
+                                    value={titleDraft}
+                                    onChange={(event) =>
+                                        setTitleDraft(event.target.value)
+                                    }
+                                    onBlur={() => {
+                                        if (ignoreTitleBlurRef.current) {
+                                            ignoreTitleBlurRef.current = false;
+                                            return;
+                                        }
+                                        commitTitle();
+                                    }}
+                                    onKeyDown={(event) => {
+                                        if (event.key === "Enter") {
+                                            event.preventDefault();
+                                            event.stopPropagation();
+                                            return;
+                                        }
+                                        if (event.key === "Escape") {
+                                            event.preventDefault();
+                                            event.stopPropagation();
+                                            cancelEditingTitle();
+                                        }
+                                    }}
+                                    onPressEnter={(event) => {
+                                        event.preventDefault();
+                                        event.stopPropagation();
+                                        commitTitle();
+                                    }}
+                                />
+                            ) : (
+                                <button
+                                    type="button"
+                                    className="WebSSH-Home-ContentTitle"
+                                    title={t("app_tab_rename")}
+                                    onDoubleClick={startEditingTitle}
+                                >
+                                    {activeTitle}
+                                </button>
+                            )}
+                            {!editingTitle && (
+                                <button
+                                    type="button"
+                                    className="WebSSH-Home-ContentEditButton"
+                                    aria-label={t("app_tab_rename")}
+                                    title={t("app_tab_rename")}
+                                    onClick={startEditingTitle}
+                                >
+                                    <EditOutlined aria-hidden="true" />
+                                </button>
+                            )}
                         </>
                     ) : (
                         <span className="WebSSH-Home-ContentTitle">

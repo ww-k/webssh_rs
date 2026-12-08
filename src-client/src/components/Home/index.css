@@ -266,6 +266,58 @@
     gap: 10px;
 }
 
+.WebSSH-Home-ContentTitleInput {
+    width: min(320px, 40vw);
+}
+
+.WebSSH-Home-ContentTitleInput[data-slot="input"] {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.WebSSH-Home-ContentTitle,
+.WebSSH-Home-ContentEditButton {
+    border: 0;
+    cursor: pointer;
+}
+
+.WebSSH-Home-ContentTitle {
+    min-width: 0;
+    overflow: hidden;
+    padding: 0;
+    color: var(--ant-color-text);
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background: transparent;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.WebSSH-Home-ContentTitle:hover {
+    color: var(--ant-color-primary);
+}
+
+.WebSSH-Home-ContentEditButton {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    color: var(--ant-color-text-tertiary);
+    background: transparent;
+    border-radius: 4px;
+}
+
+.WebSSH-Home-ContentEditButton:hover,
+.WebSSH-Home-ContentEditButton:focus-visible {
+    color: var(--ant-color-primary);
+    background: var(--ant-color-fill-secondary);
+    outline: 0;
+}
+
 .WebSSH-Home-SplitButton {
     display: inline-flex;
     align-items: center;
@@ -350,11 +402,7 @@
 }
 
 .WebSSH-Home-ContentTitle {
-    overflow: hidden;
-    font-size: 15px;
-    font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    flex: 1;
 }
 
 .WebSSH-Home-ContentType {

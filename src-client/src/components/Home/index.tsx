@@ -76,6 +76,7 @@ function Home({ active }: { active: boolean }) {
                 onSplitGridView={splitGridView}
                 onCloseSplitView={closeSplitView}
                 mountedTabKeys={mountedTabKeys}
+                renameTab={renameTab}
                 tabs={tabs}
             />
         </div>
