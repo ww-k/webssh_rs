@@ -1,6 +1,5 @@
-import moment from "moment";
-
 import flowFormatter from "@/helpers/flowFormatter";
+import formatDateTime from "@/helpers/formatDateTime";
 import i18n from "@/i18n";
 
 import type { IViewFileStat } from "@/types";
@@ -48,7 +47,7 @@ export default function getColumns() {
             display: true,
             render: (_, record) =>
                 record.mtime
-                    ? `<span>${moment(record.mtime).format("YYYY-MM-DD HH:mm:ss")}</span>`
+                    ? `<span>${formatDateTime(record.mtime)}</span>`
                     : "",
         },
         {
