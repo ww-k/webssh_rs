@@ -30,7 +30,10 @@ use config::Config;
 use futures_util::stream::Stream;
 use sea_orm::{Database, DatabaseConnection};
 use tower_http::cors::CorsLayer;
-use tracing_subscriber::{EnvFilter, FmtSubscriber};
+use tracing_subscriber::{
+    EnvFilter, FmtSubscriber,
+    fmt::time::LocalTime,
+};
 
 use apis::{
     favorite_directory, fs, local_terminal, port_forward, preferences, sftp, ssh, ssh_connection,
@@ -93,6 +96,7 @@ pub fn init_logging() {
         std::env::var("RUST_LOG").unwrap_or_else(|_| "webssh_rs_server=debug,off".to_string());
     let subscriber = FmtSubscriber::builder()
         .with_env_filter(EnvFilter::new(env_log))
+        .with_timer(LocalTime::rfc_3339())
         .with_writer(log_buffer::LogWriter::new(log_buffer::log_buffer()))
         .finish();
 
