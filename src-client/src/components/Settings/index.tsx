@@ -82,6 +82,8 @@ export default function Settings() {
         setTerminalRightClickAction,
         terminalMiddleClickPasteEnabled,
         setTerminalMiddleClickPasteEnabled,
+        sshTerminalOsc7InjectionEnabled,
+        setSshTerminalOsc7InjectionEnabled,
         targetDoubleClickAction,
         setTargetDoubleClickAction,
         terminalThemes,
@@ -593,6 +595,22 @@ export default function Settings() {
                         aria-label={t("settings_terminal_middle_click_paste")}
                         checked={terminalMiddleClickPasteEnabled}
                         onCheckedChange={setTerminalMiddleClickPasteEnabled}
+                    />
+                </div>
+
+                <div className="WebSSH-Settings-Row">
+                    <div className="WebSSH-Settings-RowText">
+                        <span className="webssh-typography webssh-typography-text webssh-typography-strong">
+                            {t("settings_ssh_terminal_osc7_injection")}
+                        </span>
+                        <span className="webssh-typography webssh-typography-text webssh-typography-secondary">
+                            {t("settings_ssh_terminal_osc7_injection_help")}
+                        </span>
+                    </div>
+                    <Switch
+                        aria-label={t("settings_ssh_terminal_osc7_injection")}
+                        checked={sshTerminalOsc7InjectionEnabled}
+                        onCheckedChange={setSshTerminalOsc7InjectionEnabled}
                     />
                 </div>
 

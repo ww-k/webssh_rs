@@ -35,6 +35,7 @@ import {
     TerminalController,
     type TerminalControllerEvents,
 } from "./controller";
+import { renderTerminalCwdGuide } from "./cwdGuideDialogs";
 
 import type { IContextmenuDataItem } from "../Contextmenu/typings";
 
@@ -131,6 +132,50 @@ export default function Terminal({
         [isLocalTerminal, tab.label, targetId],
     );
     const isWindowsTarget = terminalSystem?.toLowerCase() === "windows";
+
+    // The terminal only learns the remote working directory through OSC 7
+    // reports, which the target shell must opt into. When it has not, guide
+    // the user instead of silently doing nothing.
+    const requestCwd = useCallback(async (): Promise<string | undefined> => {
+        if (cwd !== undefined && connectionStatus === "connected") return cwd;
+        if (targetId === undefined) return undefined;
+        await renderTerminalCwdGuide({
+            title: t("terminal_cwd_guide_title"),
+            targetId,
+        });
+        return undefined;
+    }, [connectionStatus, cwd, t, targetId]);
+
+    const openSftp = useCallback(async () => {
+        if (targetId === undefined) return;
+        const directory = await requestCwd();
+        if (!directory) return;
+        openSftpAt(targetId, directory, tab.key);
+    }, [openSftpAt, requestCwd, tab.key, targetId]);
+
+    const uploadToCwd = useCallback(async () => {
+        if (targetId === undefined) return;
+        const directory = await requestCwd();
+        if (!directory) return;
+
+        let localPaths: string[];
+        try {
+            localPaths = await renderFsSelector({
+                mode: "any",
+                multiple: true,
+                title: t("files_menu_select_upload_file"),
+            });
+        } catch {
+            return;
+        }
+
+        if (localPaths.length === 0) return;
+        await transferService.createUploadBatch({
+            sources: localPaths,
+            targetUri: `sftp:${targetId}:${directory}`,
+            all: false,
+        });
+    }, [requestCwd, t, targetId]);
 
     const clearCopyNotificationTimer = useCallback(() => {
         if (copyNotificationTimerRef.current) {
@@ -281,33 +326,6 @@ export default function Terminal({
         closeCopyNotification();
     }, [closeCopyNotification, setShowTerminalCopyNotification]);
 
-    const openSftp = useCallback(() => {
-        if (targetId === undefined || !cwd) return;
-        openSftpAt(targetId, cwd, tab.key);
-    }, [cwd, openSftpAt, tab.key, targetId]);
-
-    const uploadToCwd = useCallback(async () => {
-        if (targetId === undefined || !cwd) return;
-
-        let localPaths: string[];
-        try {
-            localPaths = await renderFsSelector({
-                mode: "any",
-                multiple: true,
-                title: t("files_menu_select_upload_file"),
-            });
-        } catch {
-            return;
-        }
-
-        if (localPaths.length === 0) return;
-        await transferService.createUploadBatch({
-            sources: localPaths,
-            targetUri: `sftp:${targetId}:${cwd}`,
-            all: false,
-        });
-    }, [cwd, t, targetId]);
-
     const clearTerminal = useCallback(() => {
         const controller = terminalControllerRef.current;
         if (!controller) return;
@@ -438,18 +456,12 @@ export default function Terminal({
                 )}
                 {!isLocalTerminal && (
                     <>
-                        <Tooltip
-                            title={t(
-                                cwd === undefined
-                                    ? "terminal_open_sftp_disabled"
-                                    : "terminal_open_sftp",
-                            )}
-                        >
+                        <Tooltip title={t("terminal_open_sftp")}>
                             <Button
                                 aria-label={t("terminal_open_sftp")}
-                                disabled={cwd === undefined}
+                                disabled={targetId === undefined}
                                 icon={<FolderOutlined />}
-                                onClick={openSftp}
+                                onClick={() => void openSftp()}
                                 size="small"
                                 type="text"
                             />
@@ -457,7 +469,7 @@ export default function Terminal({
                         <Tooltip title={t("files_menu_upload")}>
                             <Button
                                 aria-label={t("files_menu_upload")}
-                                disabled={cwd === undefined}
+                                disabled={targetId === undefined}
                                 icon={<UploadOutlined />}
                                 onClick={() => void uploadToCwd()}
                                 size="small"

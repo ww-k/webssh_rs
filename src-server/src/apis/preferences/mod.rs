@@ -1,6 +1,6 @@
 pub mod dto;
 pub mod handlers;
-mod service;
+pub mod service;
 
 use std::sync::Arc;
 

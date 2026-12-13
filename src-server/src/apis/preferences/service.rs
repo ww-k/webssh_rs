@@ -104,6 +104,9 @@ fn settings_from_values(values: &HashMap<String, String>) -> Result<PreferenceSe
     if let Some(value) = setting("target_double_click_action").and_then(parse_string) {
         settings.target_double_click_action = value;
     }
+    if let Some(value) = setting("ssh_terminal_osc7_injection_enabled").and_then(parse_bool) {
+        settings.ssh_terminal_osc7_injection_enabled = value;
+    }
     if let Some(value) =
         setting("terminal_themes").and_then(|value| serde_json::from_str(value).ok())
     {

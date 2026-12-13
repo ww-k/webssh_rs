@@ -51,6 +51,9 @@ type AppStore = {
     setTerminalRightClickAction: (action: TerminalRightClickAction) => void;
     terminalMiddleClickPasteEnabled: boolean;
     setTerminalMiddleClickPasteEnabled: (enabled: boolean) => void;
+    /** Global default for OSC 7 shell integration injected into SSH terminals. */
+    sshTerminalOsc7InjectionEnabled: boolean;
+    setSshTerminalOsc7InjectionEnabled: (enabled: boolean) => void;
     targetDoubleClickAction: TargetDoubleClickAction;
     setTargetDoubleClickAction: (action: TargetDoubleClickAction) => void;
     terminalThemes: Record<ResolvedTheme, TerminalThemeColors>;
@@ -488,6 +491,10 @@ const useAppStore = create<AppStore>((set) => {
             });
             set({ terminalMiddleClickPasteEnabled: enabled });
         },
+        sshTerminalOsc7InjectionEnabled: false,
+        setSshTerminalOsc7InjectionEnabled: (enabled: boolean) => {
+            set({ sshTerminalOsc7InjectionEnabled: enabled });
+        },
         targetDoubleClickAction: getInitialTargetDoubleClickAction(),
         setTargetDoubleClickAction: (action: TargetDoubleClickAction) => {
             set({ targetDoubleClickAction: action });
@@ -876,6 +883,7 @@ const useAppStore = create<AppStore>((set) => {
                         terminal_selection_copy_enabled?: boolean;
                         terminal_right_click_paste_enabled?: boolean;
                         terminal_middle_click_paste_enabled?: boolean;
+                        ssh_terminal_osc7_injection_enabled?: boolean;
                         target_double_click_action?: string;
                         terminal_themes?: unknown;
                         language?: string;
@@ -937,6 +945,13 @@ const useAppStore = create<AppStore>((set) => {
                               terminalMiddleClickPasteEnabled:
                                   storedTerminalSettings.middleClickPasteEnabled ??
                                   settings.terminal_middle_click_paste_enabled,
+                          }
+                        : {}),
+                    ...(typeof settings?.ssh_terminal_osc7_injection_enabled ===
+                        "boolean"
+                        ? {
+                              sshTerminalOsc7InjectionEnabled:
+                                  settings.ssh_terminal_osc7_injection_enabled,
                           }
                         : {}),
                     ...(settings?.target_double_click_action === "ssh" ||
@@ -1001,6 +1016,8 @@ useAppStore.subscribe((state, previousState) => {
             previousState.terminalRightClickAction &&
         state.terminalMiddleClickPasteEnabled ===
             previousState.terminalMiddleClickPasteEnabled &&
+        state.sshTerminalOsc7InjectionEnabled ===
+            previousState.sshTerminalOsc7InjectionEnabled &&
         state.targetDoubleClickAction ===
             previousState.targetDoubleClickAction &&
         state.terminalThemes === previousState.terminalThemes &&
@@ -1029,6 +1046,8 @@ useAppStore.subscribe((state, previousState) => {
                         current.terminalRightClickAction === "paste",
                     terminal_middle_click_paste_enabled:
                         current.terminalMiddleClickPasteEnabled,
+                    ssh_terminal_osc7_injection_enabled:
+                        current.sshTerminalOsc7InjectionEnabled,
                     target_double_click_action: current.targetDoubleClickAction,
                     terminal_themes: serializeTerminalThemes(
                         current.terminalThemes,

@@ -1,8 +1,19 @@
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize, Debug, utoipa::IntoParams)]
 pub struct QueryTargetId {
     pub target_id: i32,
+}
+
+#[derive(Deserialize, Debug, utoipa::ToSchema)]
+pub(crate) struct Osc7InjectionOverrideBody {
+    pub enabled: bool,
+}
+
+#[derive(Serialize, Debug, utoipa::ToSchema)]
+pub(crate) struct Osc7InjectionOverrideResponse {
+    /// Per-target override. `None` inherits the global setting.
+    pub enabled: Option<bool>,
 }
 
 #[derive(Deserialize, Debug)]

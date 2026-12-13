@@ -24,6 +24,8 @@ pub struct PreferenceSettings {
     #[serde(default = "default_target_double_click_action")]
     pub target_double_click_action: String,
     #[serde(default)]
+    pub ssh_terminal_osc7_injection_enabled: bool,
+    #[serde(default)]
     pub terminal_themes: TerminalThemes,
     pub language: String,
     pub last_local_directory: Option<String>,
@@ -39,6 +41,7 @@ impl Default for PreferenceSettings {
             terminal_right_click_paste_enabled: true,
             terminal_middle_click_paste_enabled: true,
             target_double_click_action: default_target_double_click_action(),
+            ssh_terminal_osc7_injection_enabled: false,
             terminal_themes: TerminalThemes::default(),
             language: "zh".to_string(),
             last_local_directory: None,

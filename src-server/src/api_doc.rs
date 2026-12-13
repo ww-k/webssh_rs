@@ -26,6 +26,8 @@ use utoipa::OpenApi;
         crate::apis::ssh_known_host::handlers::list,
         crate::apis::ssh_known_host::handlers::remove,
         crate::apis::ssh::handlers::exec_handler,
+        crate::apis::ssh::handlers::terminal_osc7_injection_get,
+        crate::apis::ssh::handlers::terminal_osc7_injection_set,
         crate::apis::sftp::handlers::ls,
         crate::apis::sftp::handlers::mkdir,
         crate::apis::sftp::handlers::stat,
@@ -72,6 +74,8 @@ use utoipa::OpenApi;
     components(
         schemas(
             crate::apis::ApiErr,
+            crate::apis::ssh::dto::Osc7InjectionOverrideBody,
+            crate::apis::ssh::dto::Osc7InjectionOverrideResponse,
             crate::entities::favorite_directory::Model,
             crate::apis::fs::FsFile,
             crate::apis::fs::FsUserDir,

@@ -176,7 +176,10 @@ where
             "/api/port_forward",
             port_forward::router_builder(port_forward_manager),
         )
-        .nest("/api/ssh", ssh::router_builder(connection_pool.clone()))
+        .nest(
+            "/api/ssh",
+            ssh::router_builder(connection_pool.clone(), app_base_state.clone()),
+        )
         .nest("/api/local", local_terminal::router_builder())
         .nest("/api/sftp", sftp::router_builder(app_state.clone()))
         .nest("/api/fs", fs::router_builder(app_base_state.clone()))

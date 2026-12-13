@@ -76,3 +76,36 @@
     display: flex;
     gap: 2px;
 }
+
+.terminalCwdGuide {
+    color: var(--ant-color-text);
+    font-size: var(--ant-font-size);
+}
+
+.terminalCwdGuideSnippet {
+    display: block;
+    padding: 8px 10px;
+    color: var(--ant-color-text);
+    font-family: var(--ant-font-family-code);
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-all;
+    background: var(--ant-color-fill-tertiary);
+    border: 1px solid var(--ant-color-border-secondary);
+    border-radius: 6px;
+}
+
+.terminalCwdGuideHint {
+    color: var(--ant-color-text-secondary);
+    font-size: 12px;
+}
+
+.terminalCwdGuideSwitch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--ant-color-border-secondary);
+}
