@@ -81,8 +81,11 @@ export default defineConfig({
                   },
         },
     },
+    // Worker chunks resolve relative URLs against the worker script URL, not the
+    // page URL, so "./" would produce paths like /static/js/async/static/js/...).
+    // The app is always served from the server root, so a root-relative prefix is safe.
     output: {
-        assetPrefix: ".",
+        assetPrefix: "/",
         sourceMap: enableSourceMap
             ? {
                   js: "source-map",
