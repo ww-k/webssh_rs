@@ -71,9 +71,9 @@
 }
 
 .WebSSH-Home-SidebarResizeHandle {
-    right: -2px;
+    right: -3px;
     z-index: 1;
-    width: 4px;
+    width: 6px;
 }
 
 .WebSSH-Home-SidebarToggle,
@@ -446,6 +446,10 @@
     overflow: hidden;
 }
 
+.WebSSH-Home-ChildPane {
+    position: absolute;
+}
+
 .WebSSH-Home-Pane.is-split .WebSSH-Home-ChildPane.is-active::after {
     position: absolute;
     inset: 0;
@@ -485,6 +489,14 @@
     pointer-events: none;
 }
 
+.WebSSH-Home-Split > .WebSSH-Home-SplitPart.is-first {
+    flex: var(--split-part-ratio, 0.5) 1 0;
+}
+
+.WebSSH-Home-Split > .WebSSH-Home-SplitPart.is-second {
+    flex: calc(1 - var(--split-part-ratio, 0.5)) 1 0;
+}
+
 .WebSSH-Home-SplitPart.WebSSH-Home-Split {
     position: relative;
     inset: auto;
@@ -493,20 +505,45 @@
 .WebSSH-Home-Split > .WebSSH-Home-SplitResize {
     position: relative;
     z-index: 2;
-    flex: 0 0 1px;
+    flex: 0 0 8px;
     pointer-events: auto;
+    background: transparent;
 }
 
 .WebSSH-Home-Split-horizontal > .WebSSH-Home-SplitResize {
-    width: 1px;
+    width: 8px;
     height: 100%;
-    background-color: var(--ant-color-border);
+    --resize-line-hit-area: 4px;
 }
 
 .WebSSH-Home-Split-vertical > .WebSSH-Home-SplitResize {
     width: 100%;
-    height: 1px;
+    height: 8px;
+    --resize-line-hit-area: 4px;
+}
+
+.WebSSH-Home-Split-horizontal > .WebSSH-Home-SplitResize::after,
+.WebSSH-Home-Split-vertical > .WebSSH-Home-SplitResize::after {
+    position: absolute;
     background-color: var(--ant-color-border);
+    content: "";
+    pointer-events: none;
+}
+
+.WebSSH-Home-Split-horizontal > .WebSSH-Home-SplitResize::after {
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    transform: translateX(-50%);
+}
+
+.WebSSH-Home-Split-vertical > .WebSSH-Home-SplitResize::after {
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    transform: translateY(-50%);
 }
 
 .WebSSH-Home-Empty {

@@ -1,5 +1,41 @@
-.resizeLineHorizontal {
+body.is-resizing,
+body.is-resizing * {
+    user-select: none !important;
+}
+
+body.is-resizing[data-resize-direction="v"],
+body.is-resizing[data-resize-direction="v"] * {
+    cursor: col-resize !important;
+}
+
+body.is-resizing[data-resize-direction="h"],
+body.is-resizing[data-resize-direction="h"] * {
+    cursor: row-resize !important;
+}
+
+.resizeLineHorizontal,
+.resizeLineVertical {
+    --resize-line-hit-area: 6px;
     position: absolute;
+    touch-action: none;
+}
+
+/* Extend the hit area beyond the visible line so it is easy to grab. */
+.resizeLineHorizontal::before,
+.resizeLineVertical::before {
+    position: absolute;
+    content: "";
+}
+
+.resizeLineHorizontal::before {
+    inset: calc(var(--resize-line-hit-area) * -1) 0;
+}
+
+.resizeLineVertical::before {
+    inset: 0 calc(var(--resize-line-hit-area) * -1);
+}
+
+.resizeLineHorizontal {
     left: 0;
     right: 0;
     height: 4px;
@@ -7,7 +43,6 @@
 }
 
 .resizeLineVertical {
-    position: absolute;
     top: 0;
     bottom: 0;
     width: 4px;
