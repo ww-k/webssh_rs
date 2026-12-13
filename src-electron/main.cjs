@@ -26,6 +26,8 @@ const PROJECT_ROOT = resolve(__dirname, "..");
 let mainWindow;
 let serverProcess;
 let serverPort = null;
+let applicationUrl;
+let windowLoadPromise;
 let isQuitting = false;
 
 app.on("ready", () => {
@@ -38,14 +40,20 @@ app.on("ready", () => {
         return;
     }
     app.on("second-instance", () => {
-        if (!mainWindow) return;
-        if (mainWindow.isMinimized()) mainWindow.restore();
-        mainWindow.focus();
+        void showMainWindow().catch((error) => {
+            console.error("Failed to reopen Electron application", error);
+        });
     });
     startApplication().catch((error) => {
         console.error("Failed to start Electron application", error);
         dialog.showErrorBox("Shrug failed to start", error.message);
         app.quit();
+    });
+});
+
+app.on("activate", () => {
+    void showMainWindow().catch((error) => {
+        console.error("Failed to reopen Electron application", error);
     });
 });
 
@@ -68,11 +76,38 @@ async function startApplication() {
     }
 
     const devUrl = process.env.WEBSSH_RS_DEV_URL;
-    const appUrl = devUrl || `http://127.0.0.1:${serverPort}/`;
-    mainWindow = createWindow();
-    await waitForUrl(appUrl);
-    await mainWindow.loadURL(appUrl);
+    applicationUrl = devUrl || `http://127.0.0.1:${serverPort}/`;
+    await showMainWindow();
     configureAutoUpdate();
+}
+
+async function showMainWindow() {
+    if (mainWindow) {
+        if (mainWindow.isMinimized()) mainWindow.restore();
+        mainWindow.show();
+        mainWindow.focus();
+        return;
+    }
+    if (!applicationUrl || windowLoadPromise) return windowLoadPromise;
+
+    windowLoadPromise = (async () => {
+        const window = createWindow();
+        mainWindow = window;
+        try {
+            await waitForUrl(applicationUrl);
+            if (!window.isDestroyed()) await window.loadURL(applicationUrl);
+        } catch (error) {
+            if (mainWindow === window) mainWindow = null;
+            if (!window.isDestroyed()) window.destroy();
+            throw error;
+        }
+    })();
+
+    try {
+        await windowLoadPromise;
+    } finally {
+        windowLoadPromise = null;
+    }
 }
 
 function createWindow() {
