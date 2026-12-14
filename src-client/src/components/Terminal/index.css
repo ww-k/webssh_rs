@@ -82,9 +82,27 @@
     font-size: var(--ant-font-size);
 }
 
+.terminalCwdGuideSnippetWrap {
+    position: relative;
+}
+
+.terminalCwdGuideCopy {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    color: var(--ant-color-text-secondary);
+    background: var(--ant-color-bg-elevated);
+    border: 1px solid var(--ant-color-border-secondary);
+    border-radius: 4px;
+}
+
+.terminalCwdGuideCopy[data-copied="true"] {
+    color: var(--ant-color-success);
+}
+
 .terminalCwdGuideSnippet {
     display: block;
-    padding: 8px 10px;
+    padding: 8px 36px 8px 10px;
     color: var(--ant-color-text);
     font-family: var(--ant-font-family-code);
     font-size: 12px;

@@ -142,6 +142,10 @@ export default function Terminal({
         await renderTerminalCwdGuide({
             title: t("terminal_cwd_guide_title"),
             targetId,
+            onInject: (snippet) => {
+                terminalControllerRef.current?.handleCommand("input", snippet);
+                terminalControllerRef.current?.handleCommand("focus");
+            },
         });
         return undefined;
     }, [connectionStatus, cwd, t, targetId]);

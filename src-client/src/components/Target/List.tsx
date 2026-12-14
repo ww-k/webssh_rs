@@ -8,6 +8,7 @@ import {
     PlusCircleTwoTone,
     ReloadOutlined,
     SearchOutlined,
+    SettingOutlined,
     WindowsOutlined,
 } from "@ant-design/icons";
 import { confirm } from "@ui-sdk/react/alert-dialog";
@@ -37,6 +38,7 @@ import "./List.css";
 
 import TargetEditor from "./Editor";
 import getTargetName from "./getTargetName";
+import { renderTargetSettings } from "./Setting";
 
 import type { ITarget } from "@/api";
 import type { ITab } from "@/store";
@@ -468,7 +470,7 @@ export default function TargetList({ tab }: { tab: ITab }) {
                 id: "action",
                 header: t("app_common_action"),
                 accessor: () => "",
-                width: 180,
+                width: 220,
                 sortable: false,
                 cell: (_value, record) =>
                     record.isDirectory ? null : (
@@ -505,6 +507,20 @@ export default function TargetList({ tab }: { tab: ITab }) {
                                         setEditorData(record);
                                         setEditorOpen(true);
                                         refresh();
+                                    }}
+                                />
+                            </Tooltip>
+                            <Tooltip title={t("target_settings")}>
+                                <Button
+                                    aria-label={t("target_settings")}
+                                    icon={<SettingOutlined />}
+                                    size="middle"
+                                    type="text"
+                                    onClick={() => {
+                                        void renderTargetSettings({
+                                            targetId: record.id,
+                                            targetName: getTargetName(record),
+                                        });
                                     }}
                                 />
                             </Tooltip>

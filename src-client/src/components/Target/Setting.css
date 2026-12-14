@@ -1,0 +1,16 @@
+.targetSettings {
+    color: var(--ant-color-text);
+    font-size: var(--ant-font-size);
+}
+
+.targetSettingsHint {
+    color: var(--ant-color-text-secondary);
+    font-size: 12px;
+}
+
+.targetSettingsSwitch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
