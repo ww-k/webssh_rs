@@ -4,4 +4,5 @@
 - [] [feat] ssh terminal的断开重连，区分ssh通道断开和websocket链接断开。websocket链接断开可重连websocket，并连上断开前的通道。ssh通道断开则完重连。
 - [] [feat] MCP，支持agent直接操作界面
 - [] [feat] tailf模式，增加一个暂停实时刷新的开关，方便查看已有内容
-- [] [refactor] OSC 7 自动注入容易有问题，改为提示用户+引导用户写入bashrc 
+- [] [feat] 上传时，在点击的panel提供一个浮动的上传进度条
+- [] [feat] 在sftp中上传时，传完后，自动刷新上传目标目录
