@@ -24,6 +24,7 @@ import "./index.css";
 import Button from "@/components/Button";
 import FavoriteDirectoryMenu from "@/components/FavoriteDirectoryMenu";
 import Tooltip from "@/components/Tooltip";
+import UploadProgressOverlay from "@/components/Transfer/UploadProgressOverlay";
 import { getFilePath } from "@/helpers/file_uri";
 import { normalizeTerminalCwd } from "@/helpers/terminal_cwd";
 import transferService from "@/services/transfer";
@@ -121,7 +122,9 @@ export default function Terminal({
     const terminalElementRef = useRef<HTMLDivElement>(null);
     const terminalEventsRef = useRef<TerminalControllerEvents>(null);
     const initialCwdRestoredRef = useRef(false);
-    const terminalContextMenuDestroyRef = useRef<(() => void) | undefined>(null);
+    const terminalContextMenuDestroyRef = useRef<(() => void) | undefined>(
+        null,
+    );
     const targetId = useMemo(() => {
         const match = path.match(/^\/terminal\/(\d+)/);
         return match ? Number.parseInt(match[1], 10) : undefined;
@@ -491,6 +494,9 @@ export default function Terminal({
                         type="text"
                     />
                 </Tooltip>
+                {!isLocalTerminal && targetId !== undefined && (
+                    <UploadProgressOverlay targetId={targetId} />
+                )}
             </div>
             <div
                 className="terminalContainer"

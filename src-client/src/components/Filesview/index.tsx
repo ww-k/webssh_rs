@@ -1,5 +1,10 @@
-import { CodeOutlined, EyeOutlined, ReloadOutlined } from "@ant-design/icons";
-import { useMemo, useState } from "react";
+import {
+    CodeOutlined,
+    EyeOutlined,
+    ReloadOutlined,
+    UploadOutlined,
+} from "@ant-design/icons";
+import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import "./index.css";
@@ -7,9 +12,12 @@ import "./index.css";
 import Button from "@/components/Button";
 import FavoriteDirectoryMenu from "@/components/FavoriteDirectoryMenu";
 import Tooltip from "@/components/Tooltip";
+import UploadProgressOverlay from "@/components/Transfer/UploadProgressOverlay";
 import { getFilePath, isSftpFileUri } from "@/helpers/file_uri";
+import transferService from "@/services/transfer";
 import useAppStore from "@/store";
 
+import renderFsSelector from "../FsSelector/render";
 import FilesviewRemote from "./Remote";
 
 import type { ITab } from "@/store";
@@ -38,6 +46,29 @@ export default function Filesview({
             : undefined;
     }, [tab.state?.cwd]);
 
+    const uploadToCwd = useCallback(async () => {
+        if (typeof tab.state?.cwd !== "string") return;
+
+        let localPaths: string[];
+        try {
+            localPaths = await renderFsSelector({
+                mode: "any",
+                multiple: true,
+                title: t("files_menu_select_upload_file"),
+            });
+        } catch {
+            return;
+        }
+
+        if (localPaths.length === 0) return;
+        await transferService.createUploadBatch({
+            sources: localPaths,
+            targetUri: tab.state.cwd,
+            all: false,
+        });
+        setRefreshToken((value) => value + 1);
+    }, [t, tab.state?.cwd]);
+
     if (!targetId) return <div>missing targetId</div>;
 
     return (
@@ -54,6 +85,16 @@ export default function Filesview({
                         disabled={!cwd}
                         icon={<CodeOutlined />}
                         onClick={() => openTerminalAt(targetId, cwd, tab.key)}
+                        size="small"
+                        type="text"
+                    />
+                </Tooltip>
+                <Tooltip title={t("files_menu_upload")}>
+                    <Button
+                        aria-label={t("files_menu_upload")}
+                        disabled={!cwd}
+                        icon={<UploadOutlined />}
+                        onClick={() => void uploadToCwd()}
                         size="small"
                         type="text"
                     />
@@ -93,6 +134,7 @@ export default function Filesview({
                         type="text"
                     />
                 </Tooltip>
+                <UploadProgressOverlay targetId={targetId} />
             </div>
             <FilesviewRemote
                 baseUrl={baseUrl}
