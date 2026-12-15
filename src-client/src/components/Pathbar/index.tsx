@@ -311,10 +311,6 @@ export default class Pathbar extends Component<IProps, IState> {
                                 "pathbarDropdownBtn pathbarFavoriteDirectoryMenuBtn": true,
                                 hover: favoriteDirectoryMenuVisible,
                             })}
-                            title={i18n.t("pathbar_favorite_directory_list")}
-                            aria-label={i18n.t(
-                                "pathbar_favorite_directory_list",
-                            )}
                             onClick={this.btnFavoriteDirectoryMenuClickHandle.bind(
                                 this,
                             )}

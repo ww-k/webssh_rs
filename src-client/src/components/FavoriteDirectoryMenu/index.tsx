@@ -111,7 +111,7 @@ export default function FavoriteDirectoryMenu({
 
     return (
         <div className="favoriteDirectoryMenuBox" ref={menuRef}>
-            <Tooltip title={t("terminal_favorite_directory_title")}>
+            <Tooltip title={t("terminal_favorite_directory_list")}>
                 <Button
                     aria-label={t("terminal_favorite_directory_list")}
                     aria-expanded={visible}
