@@ -1302,13 +1302,10 @@ export default class Tbody extends Component<IProps, IState> {
             const primary =
                 tokenStyle.getPropertyValue("--ant-color-primary").trim() ||
                 "#1677ff";
-            const primaryBg =
-                tokenStyle.getPropertyValue("--ant-color-primary-bg").trim() ||
-                "rgba(22, 119, 255, 0.16)";
             el.id = MOUSE_SELECTION_ELID;
             el.style.position = "absolute";
             el.style.border = `1px solid ${primary}`;
-            el.style.background = primaryBg;
+            el.style.background = `color-mix(in srgb, ${primary} 20%, transparent)`;
             // @ts-expect-error 类型定义错误
             el.style.zIndex = 9999;
             el.addEventListener("mousemove", (e) => {
