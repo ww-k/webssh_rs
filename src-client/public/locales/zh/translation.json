@@ -6,6 +6,8 @@
     "app_btn_refresh": "刷新",
     "app_btn_save": "保存",
     "app_btn_close": "关闭",
+    "app_btn_hide": "隐藏",
+    "transfer_upload_active_count": "{{count}} 个上传任务",
     "app_btn_never_tip": "不再提示",
     "app_common_action": "操作",
     "app_tab_close_all": "关闭全部",

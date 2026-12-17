@@ -6,6 +6,8 @@
     "app_btn_refresh": "Refresh",
     "app_btn_save": "Save",
     "app_btn_close": "Close",
+    "app_btn_hide": "Hide",
+    "transfer_upload_active_count": "{{count}} upload tasks",
     "app_btn_never_tip": "Don't show again",
     "app_common_action": "Actions",
     "app_tab_close_all": "Close all",

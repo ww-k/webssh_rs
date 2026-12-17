@@ -1,4 +1,5 @@
-import { CloseOutlined } from "@ant-design/icons";
+import { EyeInvisibleOutlined, StopOutlined } from "@ant-design/icons";
+import { confirm } from "@ui-sdk/react/alert-dialog";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -12,11 +13,26 @@ import transferService from "@/services/transfer";
 import type { ITransferTaskStatus, ITransferTreeNode } from "@/api";
 
 const FINISHED_HIDE_DELAY = 1500;
+const MIN_TOOLBAR_WIDTH = 480;
+
 const ACTIVE_STATUSES = new Set<ITransferTaskStatus>(["WAIT", "RUN", "PAUSE"]);
 const PENDING_STATUSES = new Set<ITransferTaskStatus>(["WAIT", "RUN"]);
 
 const isFileNode = (node: ITransferTreeNode) =>
     node.node_type !== "BATCH" && node.node_type !== "DIRECTORY";
+
+// Only top-level nodes are returned. Cancelling a batch or a directory
+// cancels its children on the server, so children are never collected here.
+const collectCancellableRoots = (
+    nodes: ITransferTreeNode[],
+    targetId: number,
+): ITransferTreeNode[] =>
+    nodes.filter(
+        (node) =>
+            node.type === "UPLOAD" &&
+            node.target_id === targetId &&
+            ACTIVE_STATUSES.has(node.status),
+    );
 
 const collectUploadFileNodes = (
     nodes: ITransferTreeNode[],
@@ -38,8 +54,8 @@ type UploadPhase = "active" | "done" | "dismissed";
 
 /**
  * Minimal floating upload indicator rendered inside a view toolbar. It shows
- * only a progress bar and a close button, and subscribes to the shared
- * transfer tree so every upload entry point is covered.
+ * only a progress bar, a cancel button and a hide button, and subscribes to
+ * the shared transfer tree so every upload entry point is covered.
  */
 export default function UploadProgressOverlay({
     targetId,
@@ -51,10 +67,10 @@ export default function UploadProgressOverlay({
         transferService.getTree(),
     );
     const [phase, setPhase] = useState<UploadPhase>("dismissed");
+    const [isToolbarTooNarrow, setIsToolbarTooNarrow] = useState(false);
     const hideTimerRef = useRef<number>(null);
-    const wasActiveRef = useRef(false);
-    const dismissedRef = useRef(false);
-    const seenIdsRef = useRef<Set<string>>(new Set());
+    const hiddenByUserRef = useRef(false);
+    const trackedIdsRef = useRef<Set<string>>(new Set());
 
     useEffect(() => transferService.subscribeTree(setTree), []);
 
@@ -62,14 +78,18 @@ export default function UploadProgressOverlay({
         () => collectUploadFileNodes(tree, targetId),
         [targetId, tree],
     );
+    const cancellableRoots = useMemo(
+        () => collectCancellableRoots(tree, targetId),
+        [targetId, tree],
+    );
 
-    const summary = useMemo(() => {
-        const nodes = uploadNodes;
-        const active = nodes.filter((node) => ACTIVE_STATUSES.has(node.status));
+    const { activeCount, pendingCount, allSucceeded, percent } = useMemo(() => {
+        const active = uploadNodes.filter((node) =>
+            ACTIVE_STATUSES.has(node.status),
+        );
         const pending = active.filter((node) =>
             PENDING_STATUSES.has(node.status),
         );
-        const failed = nodes.filter((node) => node.status === "FAIL");
         const total = active.reduce((sum, node) => sum + (node.total || 0), 0);
         const loaded = active.reduce(
             (sum, node) => sum + (node.loaded || 0),
@@ -79,63 +99,67 @@ export default function UploadProgressOverlay({
             total > 0
                 ? Math.min(100, (loaded / total) * 100)
                 : active.find((node) => node.status === "RUN")?.percent || 0;
+        // The short "done" flash is reserved for uploads that actually
+        // completed; cancelled or failed uploads disappear immediately.
+        const allSucceeded =
+            uploadNodes.length > 0 &&
+            uploadNodes.every((node) => node.status === "SUCCESS");
 
         return {
             activeCount: active.length,
             pendingCount: pending.length,
-            failedCount: failed.length,
+            allSucceeded,
             percent: Number(percent.toFixed(2)),
         };
     }, [uploadNodes]);
 
-    const { activeCount, failedCount } = summary;
-
     useEffect(() => {
-        if (uploadNodes.some((node) => !seenIdsRef.current.has(node.id))) {
-            dismissedRef.current = false;
-        }
-        seenIdsRef.current = new Set(uploadNodes.map((node) => node.id));
-
-        if (activeCount > 0) {
-            if (dismissedRef.current) return;
-            wasActiveRef.current = true;
-            if (hideTimerRef.current) {
-                window.clearTimeout(hideTimerRef.current);
-                hideTimerRef.current = null;
-            }
-            if (phase !== "active") setPhase("active");
-            return;
-        }
-
-        if (!wasActiveRef.current) {
-            dismissedRef.current = false;
-            if (phase !== "dismissed") setPhase("dismissed");
-            return;
-        }
-
-        wasActiveRef.current = false;
-        if (phase !== "done") setPhase("done");
-        if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
-        hideTimerRef.current = window.setTimeout(() => {
-            setPhase("dismissed");
-            hideTimerRef.current = null;
-        }, FINISHED_HIDE_DELAY);
-        return () => {
-            if (hideTimerRef.current) {
+        const clearHideTimer = () => {
+            if (hideTimerRef.current !== null) {
                 window.clearTimeout(hideTimerRef.current);
                 hideTimerRef.current = null;
             }
         };
-    }, [activeCount, phase, uploadNodes]);
+
+        // An upload the user has not seen yet resets the hidden state, so the
+        // indicator comes back for the next upload.
+        if (uploadNodes.some((node) => !trackedIdsRef.current.has(node.id))) {
+            hiddenByUserRef.current = false;
+        }
+        trackedIdsRef.current = new Set(uploadNodes.map((node) => node.id));
+
+        if (activeCount > 0) {
+            clearHideTimer();
+            setPhase(hiddenByUserRef.current ? "dismissed" : "active");
+            return;
+        }
+
+        if (!allSucceeded) {
+            clearHideTimer();
+            setPhase("dismissed");
+            return;
+        }
+
+        setPhase((current) => {
+            if (current !== "active") return current;
+            if (hideTimerRef.current === null) {
+                hideTimerRef.current = window.setTimeout(() => {
+                    hideTimerRef.current = null;
+                    setPhase("dismissed");
+                }, FINISHED_HIDE_DELAY);
+            }
+            return "done";
+        });
+    }, [activeCount, allSucceeded, uploadNodes]);
 
     useEffect(
         () => () => {
-            if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
+            if (hideTimerRef.current !== null) {
+                window.clearTimeout(hideTimerRef.current);
+            }
         },
         [],
     );
-
-    const [isToolbarTooNarrow, setIsToolbarTooNarrow] = useState(false);
 
     // The overlay is centered in its toolbar parent. Hide it when the toolbar
     // is too narrow to fit the indicator between the toolbar buttons.
@@ -143,7 +167,8 @@ export default function UploadProgressOverlay({
         const toolbar = element?.parentElement;
         if (!toolbar || typeof ResizeObserver === "undefined") return;
 
-        const update = () => setIsToolbarTooNarrow(toolbar.clientWidth < 480);
+        const update = () =>
+            setIsToolbarTooNarrow(toolbar.clientWidth < MIN_TOOLBAR_WIDTH);
         update();
         const observer = new ResizeObserver(update);
         observer.observe(toolbar);
@@ -155,22 +180,43 @@ export default function UploadProgressOverlay({
 
     if (phase === "dismissed") return null;
 
-    const paused = activeCount > 0 && summary.pendingCount === 0;
-    const failed = activeCount === 0 && failedCount > 0;
+    const paused = activeCount > 0 && pendingCount === 0;
     const label = t("transfer_type_upload");
-    const percent = phase === "done" ? 100 : summary.percent;
-    const dismiss = () => {
-        dismissedRef.current = true;
-        if (hideTimerRef.current) {
+    const percentValue = phase === "done" ? 100 : percent;
+    const hide = () => {
+        hiddenByUserRef.current = true;
+        if (hideTimerRef.current !== null) {
             window.clearTimeout(hideTimerRef.current);
             hideTimerRef.current = null;
         }
         setPhase("dismissed");
     };
+    const cancel = () => {
+        const roots = cancellableRoots;
+        if (roots.length === 0) return;
+        const name =
+            roots.length === 1
+                ? roots[0].name
+                : t("transfer_upload_active_count", { count: roots.length });
+        void confirm({
+            title: t("transfer_confirm_cancel_title"),
+            description: t("transfer_confirm_cancel_content", { name }),
+            confirmLabel: t("app_btn_ok"),
+            cancelLabel: t("app_btn_cancel"),
+        }).then(async (confirmed) => {
+            if (!confirmed) return;
+            for (const root of roots) {
+                await transferService
+                    .cancelById(root.id)
+                    .catch((err) => console.warn("Cancel upload failed", err));
+            }
+            await transferService.syncTree().catch(() => undefined);
+        });
+    };
 
     return (
         <Tooltip
-            title={`${label} ${Math.round(percent)}%${
+            title={`${label} ${Math.round(percentValue)}%${
                 paused ? ` · ${t("transfer_status_paused")}` : ""
             }`}
         >
@@ -183,21 +229,32 @@ export default function UploadProgressOverlay({
             >
                 <Progress
                     status={
-                        failed
-                            ? "exception"
-                            : phase === "done"
-                              ? "success"
-                              : paused
-                                ? "normal"
-                                : "active"
+                        phase === "done"
+                            ? "success"
+                            : paused
+                              ? "normal"
+                              : "active"
                     }
-                    value={percent}
+                    value={percentValue}
                 />
+                {phase === "active" && cancellableRoots.length > 0 && (
+                    <Tooltip title={t("app_btn_cancel")}>
+                        <Button
+                            aria-label={t("app_btn_cancel")}
+                            icon={<StopOutlined />}
+                            onClick={cancel}
+                            size="small"
+                            title={t("app_btn_cancel")}
+                            type="text"
+                        />
+                    </Tooltip>
+                )}
                 <Button
-                    aria-label={t("app_btn_close")}
-                    icon={<CloseOutlined />}
-                    onClick={dismiss}
+                    aria-label={t("app_btn_hide")}
+                    icon={<EyeInvisibleOutlined />}
+                    onClick={hide}
                     size="small"
+                    title={t("app_btn_hide")}
                     type="text"
                 />
             </div>
