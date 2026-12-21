@@ -11,6 +11,7 @@ import "./Base.css";
 import useAppStore from "@/store";
 
 import Filelist from "../Filelist";
+import DirTree from "./DirTree";
 import FileEditorPanel from "./FileEditorPanel";
 import { handlePaste } from "./remoteActions";
 
@@ -26,6 +27,7 @@ type IProps = {
     loading: boolean;
     loadError?: boolean;
     posix?: boolean;
+    showDirTree?: boolean;
     setCwd: (cwd: string) => void;
     getHome: () => Promise<string>;
     getDirs?: (fileUrlOrPath: string) => Promise<IViewFileStat[]>;
@@ -55,6 +57,7 @@ export default function FilesviewBase({
     history,
     loading,
     posix,
+    showDirTree = false,
     setCwd,
     getHome,
     getDirs,
@@ -118,6 +121,14 @@ export default function FilesviewBase({
                 />
             )}
             <div className="filesviewBaseContent">
+                {showDirTree && getDirs && (
+                    <DirTree
+                        cwd={cwd}
+                        getDirs={getDirs}
+                        posix={posix}
+                        onNavigate={onPathChange}
+                    />
+                )}
                 <Filelist
                     className="filesviewBaseFilelist"
                     posix={posix}

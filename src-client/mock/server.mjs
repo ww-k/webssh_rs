@@ -1022,6 +1022,7 @@ function ensureLargeDirectory(entries, uri) {
         list.push({
             name: `mock-entry-${index + 1}.txt`,
             type: "f",
+            isDir: false,
             size: 1024 + (index % 100) * 1024,
             atime: now,
             mtime: now,
@@ -1042,6 +1043,7 @@ function findEntry(entries, uri) {
         return {
             name: posix.basename(uri) || "/",
             type: "d",
+            isDir: true,
             size: 0,
             atime: 1_638_400_000,
             mtime: 1_638_400_000,

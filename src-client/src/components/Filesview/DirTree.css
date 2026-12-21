@@ -1,0 +1,17 @@
+.filesviewDirTree {
+    /* 让树的主题跟随应用的 ant 主题变量，随 light / dark 自动切换 */
+    --trees-accent-override: var(--ant-color-primary);
+    --trees-bg-override: var(--ant-color-bg-container);
+    --trees-border-color-override: var(--ant-color-border);
+    --trees-focus-ring-color-override: var(--ant-color-primary);
+    --trees-fg-muted-override: var(--ant-color-text-tertiary);
+    --trees-fg-override: var(--ant-color-text);
+    --trees-font-size-override: 12px;
+    --trees-padding-inline-override: 4px;
+    --trees-selected-bg-override: var(--ant-color-control-item-bg-active);
+    --trees-selected-fg-override: var(--ant-color-text);
+
+    flex: 0 0 220px;
+    min-height: 0;
+    border-right: 1px solid var(--ant-color-border);
+}

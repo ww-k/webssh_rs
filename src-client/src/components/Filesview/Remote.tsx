@@ -25,6 +25,7 @@ export default function FilesviewRemote({
     tabKey,
     targetId,
     showAllFiles = false,
+    showDirTree = false,
     favoritePath,
     refreshToken = 0,
 }: {
@@ -33,6 +34,7 @@ export default function FilesviewRemote({
     tabKey: string;
     targetId: number;
     showAllFiles?: boolean;
+    showDirTree?: boolean;
     favoritePath?: string;
     refreshToken?: number;
 }) {
@@ -181,6 +183,7 @@ export default function FilesviewRemote({
             loading={loading}
             loadError={!!error}
             posix={true}
+            showDirTree={showDirTree}
             setCwd={setCwdUri}
             getDirs={getDirs}
             getHome={getHome}

@@ -1,4 +1,5 @@
 import {
+    ApartmentOutlined,
     CodeOutlined,
     EyeOutlined,
     ReloadOutlined,
@@ -32,6 +33,7 @@ export default function Filesview({
     const path = tab.path ?? "/";
     const openTerminalAt = useAppStore((state) => state.openTerminalAt);
     const [showAllFiles, setShowAllFiles] = useState(false);
+    const [showDirTree, setShowDirTree] = useState(true);
     const [refreshToken, setRefreshToken] = useState(0);
     const [favoritePath, setFavoritePath] = useState<string>();
     const { baseUrl, targetId } = useMemo(() => {
@@ -124,6 +126,21 @@ export default function Filesview({
                         type={showAllFiles ? "default" : "text"}
                     />
                 </Tooltip>
+                <Tooltip title={t("filesview_dir_tree")}>
+                    <Button
+                        aria-label={t("filesview_dir_tree")}
+                        aria-pressed={showDirTree}
+                        icon={<ApartmentOutlined />}
+                        onClick={() => setShowDirTree((value) => !value)}
+                        size="small"
+                        style={
+                            showDirTree
+                                ? { color: "var(--ant-color-primary)" }
+                                : undefined
+                        }
+                        type={showDirTree ? "default" : "text"}
+                    />
+                </Tooltip>
                 <Tooltip title={t("app_btn_refresh")}>
                     <Button
                         aria-label={t("app_btn_refresh")}
@@ -148,6 +165,7 @@ export default function Filesview({
                 tabKey={tab.key}
                 targetId={targetId}
                 showAllFiles={showAllFiles}
+                showDirTree={showDirTree}
             />
         </div>
     );

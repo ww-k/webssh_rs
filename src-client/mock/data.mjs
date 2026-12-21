@@ -317,6 +317,7 @@ const createSshConnections = () =>
 const file = (name, size, time = 1_638_400_000) => ({
     name,
     type: "f",
+    isDir: false,
     size,
     atime: time,
     mtime: time,
@@ -326,6 +327,7 @@ const file = (name, size, time = 1_638_400_000) => ({
 const directory = (name, time = 1_638_400_000) => ({
     name,
     type: "d",
+    isDir: true,
     size: 0,
     atime: time,
     mtime: time,
