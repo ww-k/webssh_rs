@@ -6,6 +6,13 @@
       "skillPath": "packages/core/skills/ui-sdk/SKILL.md",
       "source": "vercel-labs/ui",
       "sourceType": "github"
+    },
+    "trees": {
+      "commit": "a6e7b939af8e934b8c674515252b48bfd5dffe11",
+      "computedHash": "99556c138ed8f6a1c4dcdc6923a33be17051dc734e8383d8ee4351356116d1e3",
+      "skillPath": "skills/trees/SKILL.md",
+      "source": "pierrecomputer/pierre",
+      "sourceType": "github"
     }
   },
   "version": 2
