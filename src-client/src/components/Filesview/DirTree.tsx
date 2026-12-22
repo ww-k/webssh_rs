@@ -8,6 +8,7 @@ import "./DirTree.css";
 
 import { isSearchUri } from "@/components/Pathbar/search";
 
+import ResizeLine from "../ResizeLine";
 import {
     createTreePathContext,
     fromTreePath,
@@ -24,8 +25,13 @@ type IProps = {
     /** 当前目录：远程为 sftp uri，本地为文件路径 */
     cwd: string;
     posix?: boolean;
+    /** 树的宽度（px），由父组件控制 */
+    width?: number;
     getDirs: (fileUrlOrPath: string) => Promise<IViewFileStat[]>;
     onNavigate: (fileUrlOrPath: string) => void;
+    /** 宽度拖拽回调，参数是相对按下位置的位移 */
+    onResizeMove?: (evt: { moveX: number; moveY: number }) => void;
+    onResizeMoved?: () => void;
 };
 
 /** 一个真实（非搜索态）的 cwd 及其对应的树路径 */
@@ -77,9 +83,12 @@ function DirTreeModel({
     className,
     cwd,
     posix,
+    width,
     treePath,
     getDirs,
     onNavigate,
+    onResizeMove,
+    onResizeMoved,
 }: IProps & { treePath: string }) {
     const { t } = useTranslation();
     const root = getTreeRoot(treePath);
@@ -164,18 +173,29 @@ function DirTreeModel({
     }, [model, treePath]);
 
     return (
-        <FileTree
-            aria-label={t("filesview_dir_tree")}
-            className={classNames("filesviewDirTree", className)}
-            model={model}
-            // content 只接受字符串，变量值需要带上引号
-            style={
-                {
-                    [ROOT_LABEL_VAR]: JSON.stringify(
-                        t("pathbar_favorite_directory_default_/"),
-                    ),
-                } as React.CSSProperties
-            }
-        />
+        <div
+            className="filesviewDirTreeWrap"
+            style={width === undefined ? undefined : { width }}
+        >
+            <FileTree
+                aria-label={t("filesview_dir_tree")}
+                className={classNames("filesviewDirTree", className)}
+                model={model}
+                // content 只接受字符串，变量值需要带上引号
+                style={
+                    {
+                        [ROOT_LABEL_VAR]: JSON.stringify(
+                            t("pathbar_favorite_directory_default_/"),
+                        ),
+                    } as React.CSSProperties
+                }
+            />
+            <ResizeLine
+                className="filesviewDirTreeResizeHandle"
+                direction="v"
+                onMove={onResizeMove}
+                onMoved={onResizeMoved}
+            />
+        </div>
     );
 }

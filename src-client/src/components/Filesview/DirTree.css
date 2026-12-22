@@ -1,5 +1,12 @@
+/* 树和拖拽条包在一层里，拖拽条贴在树的右边缘 */
+.filesviewDirTreeWrap {
+    position: relative;
+    flex: 0 0 auto;
+    min-height: 0;
+}
+
+/* 让树的主题跟随应用的 ant 主题变量，随 light / dark 自动切换 */
 .filesviewDirTree {
-    /* 让树的主题跟随应用的 ant 主题变量，随 light / dark 自动切换 */
     --trees-accent-override: var(--ant-color-primary);
     --trees-bg-override: var(--ant-color-bg-container);
     --trees-border-color-override: var(--ant-color-border);
@@ -11,7 +18,16 @@
     --trees-selected-bg-override: var(--ant-color-control-item-bg-active);
     --trees-selected-fg-override: var(--ant-color-text);
 
-    flex: 0 0 220px;
+    width: 100%;
+    height: 100%;
+    display: block;
     min-height: 0;
     border-right: 1px solid var(--ant-color-border);
+    box-sizing: border-box;
+}
+
+.filesviewDirTreeResizeHandle {
+    right: -3px;
+    z-index: 1;
+    width: 6px;
 }

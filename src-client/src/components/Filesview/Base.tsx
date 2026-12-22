@@ -1,5 +1,5 @@
 import { useMemoizedFn } from "ahooks";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import Loading from "@/components/Loading";
@@ -17,6 +17,10 @@ import { handlePaste } from "./remoteActions";
 
 import type { IViewFileStat } from "@/types";
 import type { IFileListDragDropEvent } from "../Filelist/types";
+
+const DIR_TREE_DEFAULT_WIDTH = 220;
+const DIR_TREE_MIN_WIDTH = 160;
+const DIR_TREE_MAX_WIDTH = 480;
 
 type IProps = {
     className?: string;
@@ -73,6 +77,24 @@ export default function FilesviewBase({
     const searching = useMemo(() => isSearchUri(cwd), [cwd]);
     const homeRequested = useRef(false);
     const loadedCwd = useRef<string | undefined>(undefined);
+    const [dirTreeWidth, setDirTreeWidth] = useState(DIR_TREE_DEFAULT_WIDTH);
+    const dirTreeResizeOriginRef = useRef<number | null>(null);
+    const onDirTreeResizeMove = useMemoizedFn(
+        ({ moveX }: { moveX: number; moveY: number }) => {
+            // moveX 是相对按下位置的位移，起点只在第一次回调时记录
+            const origin = dirTreeResizeOriginRef.current ?? dirTreeWidth;
+            dirTreeResizeOriginRef.current = origin;
+            setDirTreeWidth(
+                Math.max(
+                    DIR_TREE_MIN_WIDTH,
+                    Math.min(DIR_TREE_MAX_WIDTH, origin + moveX),
+                ),
+            );
+        },
+    );
+    const onDirTreeResizeMoved = useMemoizedFn(() => {
+        dirTreeResizeOriginRef.current = null;
+    });
     // biome-ignore lint/correctness/useExhaustiveDependencies: just init run
     useEffect(() => {
         if (cwd) return;
@@ -126,7 +148,10 @@ export default function FilesviewBase({
                         cwd={cwd}
                         getDirs={getDirs}
                         posix={posix}
+                        width={dirTreeWidth}
                         onNavigate={onPathChange}
+                        onResizeMove={onDirTreeResizeMove}
+                        onResizeMoved={onDirTreeResizeMoved}
                     />
                 )}
                 <Filelist
