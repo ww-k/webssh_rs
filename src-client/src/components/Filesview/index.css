@@ -26,7 +26,46 @@
 
 .filesview .filesviewBase {
     flex-grow: 1;
-    margin: 10px;
+    margin: 10px 10px 0 10px;
+}
+
+/* Filesview 底部工具栏，目前承载目录树的开关 */
+.filesviewFooter {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex: 0 0 auto;
+    padding-left: 7px;
+    border-top: 1px solid var(--ant-color-border-secondary);
+}
+
+.filesviewDirTreeToggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    color: var(--ant-color-text-secondary);
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.filesviewDirTreeToggle svg {
+    width: 16px;
+    height: 16px;
+}
+
+.filesviewDirTreeToggle:hover {
+    color: var(--ant-color-primary);
+    background: var(--ant-color-fill-secondary);
+}
+
+.filesviewDirTreeToggle:focus-visible {
+    outline: 2px solid var(--ant-control-outline);
+    outline-offset: 1px;
 }
 
 .filesviewFilelistRetry {

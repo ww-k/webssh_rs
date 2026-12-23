@@ -170,6 +170,8 @@
     "filesview_show_all_files": "显示所有文件",
     "filesview_hide_hidden_files": "不显示隐藏文件",
     "filesview_dir_tree": "目录树",
+    "filesview_dir_tree_collapse": "收起目录树",
+    "filesview_dir_tree_expand": "展开目录树",
     "dir_tree_folder_loading": "加载中…",
     "dir_tree_folder_load_error": "加载失败",
     "terminal_disconnected": "SSH 连接已断开",

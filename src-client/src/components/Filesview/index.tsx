@@ -1,10 +1,10 @@
 import {
-    ApartmentOutlined,
     CodeOutlined,
     EyeOutlined,
     ReloadOutlined,
     UploadOutlined,
 } from "@ant-design/icons";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -33,7 +33,12 @@ export default function Filesview({
     const path = tab.path ?? "/";
     const openTerminalAt = useAppStore((state) => state.openTerminalAt);
     const [showAllFiles, setShowAllFiles] = useState(false);
-    const [showDirTree, setShowDirTree] = useState(true);
+    const [showDirTree, setShowDirTree] = useState(false);
+    const dirTreeToggleLabel = t(
+        showDirTree
+            ? "filesview_dir_tree_expand"
+            : "filesview_dir_tree_collapse",
+    );
     const [refreshToken, setRefreshToken] = useState(0);
     const [favoritePath, setFavoritePath] = useState<string>();
     const { baseUrl, targetId } = useMemo(() => {
@@ -126,21 +131,6 @@ export default function Filesview({
                         type={showAllFiles ? "default" : "text"}
                     />
                 </Tooltip>
-                <Tooltip title={t("filesview_dir_tree")}>
-                    <Button
-                        aria-label={t("filesview_dir_tree")}
-                        aria-pressed={showDirTree}
-                        icon={<ApartmentOutlined />}
-                        onClick={() => setShowDirTree((value) => !value)}
-                        size="small"
-                        style={
-                            showDirTree
-                                ? { color: "var(--ant-color-primary)" }
-                                : undefined
-                        }
-                        type={showDirTree ? "default" : "text"}
-                    />
-                </Tooltip>
                 <Tooltip title={t("app_btn_refresh")}>
                     <Button
                         aria-label={t("app_btn_refresh")}
@@ -155,6 +145,7 @@ export default function Filesview({
             </div>
             <FilesviewRemote
                 baseUrl={baseUrl}
+                showDirTree={showDirTree}
                 favoritePath={favoritePath}
                 initialCwd={
                     typeof tab.state?.cwd === "string"
@@ -165,8 +156,25 @@ export default function Filesview({
                 tabKey={tab.key}
                 targetId={targetId}
                 showAllFiles={showAllFiles}
-                showDirTree={showDirTree}
             />
+            <div className="filesviewFooter">
+                <button
+                    type="button"
+                    className="filesviewDirTreeToggle"
+                    aria-expanded={!showDirTree}
+                    aria-label={dirTreeToggleLabel}
+                    title={dirTreeToggleLabel}
+                    onClick={() =>
+                        setShowDirTree((collapsed) => !collapsed)
+                    }
+                >
+                    {showDirTree ? (
+                        <PanelLeftOpen aria-hidden="true" />
+                    ) : (
+                        <PanelLeftClose aria-hidden="true" />
+                    )}
+                </button>
+            </div>
         </div>
     );
 }
