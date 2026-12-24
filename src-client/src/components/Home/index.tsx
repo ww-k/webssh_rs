@@ -3,10 +3,13 @@ import { memo, useCallback } from "react";
 import useAppStore from "@/store";
 
 import Content from "./Content";
+import { getActiveView } from "./layout";
 import Sidebar from "./Sidebar";
 import useMountedTabKeys from "./useMountedTabKeys";
 import useSidebarResize from "./useSidebarResize";
 import useTabContextMenu from "./useTabContextMenu";
+
+import type { SplitPlacement } from "@/store";
 
 import "./index.css";
 
@@ -15,9 +18,9 @@ function Home({ active }: { active: boolean }) {
     const tabs = useAppStore((state) => state.tabs);
     const setActiveTabKey = useAppStore((state) => state.setActiveTabKey);
     const addTab = useAppStore((state) => state.addTab);
-    const splitView = useAppStore((state) => state.splitView);
     const splitGridView = useAppStore((state) => state.splitGridView);
     const closeSplitView = useAppStore((state) => state.closeSplitView);
+    const openViewBeside = useAppStore((state) => state.openViewBeside);
     const removeTab = useAppStore((state) => state.removeTab);
     const removeTabs = useAppStore((state) => state.removeTabs);
     const renameTab = useAppStore((state) => state.renameTab);
@@ -44,11 +47,14 @@ function Home({ active }: { active: boolean }) {
     const onAddTab = useCallback(() => {
         addTab();
     }, [addTab]);
-    const onSplitView = useCallback(
-        (direction: "horizontal" | "vertical") => {
-            splitView(direction);
+    const onSplitBeside = useCallback(
+        (placement: SplitPlacement) => {
+            const root = tabs.find((tab) => tab.key === activeTabKey);
+            const activeLeaf = root ? getActiveView(root) : undefined;
+            if (!activeLeaf) return;
+            openViewBeside(activeLeaf.key, { type: "blank" }, placement);
         },
-        [splitView],
+        [activeTabKey, openViewBeside, tabs],
     );
 
     return (
@@ -72,7 +78,7 @@ function Home({ active }: { active: boolean }) {
             <Content
                 activeTabKey={activeTabKey}
                 onAddTab={onAddTab}
-                onSplitView={onSplitView}
+                onSplitBeside={onSplitBeside}
                 onSplitGridView={splitGridView}
                 onCloseSplitView={closeSplitView}
                 mountedTabKeys={mountedTabKeys}

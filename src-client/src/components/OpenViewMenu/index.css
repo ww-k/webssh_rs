@@ -44,8 +44,11 @@
     outline: 0;
 }
 
-.openViewMenuPopup .anticon {
+.openViewMenuPopup .anticon,
+.openViewMenuPopup svg {
     flex: 0 0 14px;
+    width: 14px;
+    height: 14px;
     color: var(--ant-color-text-secondary);
     font-size: 12px;
 }

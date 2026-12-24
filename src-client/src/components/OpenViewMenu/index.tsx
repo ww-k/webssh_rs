@@ -1,10 +1,10 @@
+import { PlusOutlined } from "@ant-design/icons";
 import {
-    ArrowDownOutlined,
-    ArrowLeftOutlined,
-    ArrowRightOutlined,
-    ArrowUpOutlined,
-    PlusOutlined,
-} from "@ant-design/icons";
+    Columns2PlusLeft,
+    Columns2PlusRight,
+    Rows2PlusBottom,
+    Rows2PlusTop,
+} from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -24,10 +24,10 @@ export const splitPlacements: SplitPlacement[] = [
 ];
 
 const placementIcons: Record<SplitPlacement, ReactNode> = {
-    right: <ArrowRightOutlined />,
-    left: <ArrowLeftOutlined />,
-    bottom: <ArrowDownOutlined />,
-    top: <ArrowUpOutlined />,
+    left: <Columns2PlusLeft aria-hidden="true" />,
+    right: <Columns2PlusRight aria-hidden="true" />,
+    top: <Rows2PlusTop aria-hidden="true" />,
+    bottom: <Rows2PlusBottom aria-hidden="true" />,
 };
 
 interface OpenViewMenuProps {

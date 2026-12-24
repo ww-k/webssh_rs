@@ -387,7 +387,11 @@
     outline: 0;
 }
 
-.WebSSH-Home-SplitMenuPopup .anticon {
+.WebSSH-Home-SplitMenuPopup .anticon,
+.WebSSH-Home-SplitMenuPopup svg {
+    flex: 0 0 15px;
+    width: 15px;
+    height: 15px;
     color: var(--ant-color-text-secondary);
     font-size: 15px;
 }

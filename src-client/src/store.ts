@@ -98,7 +98,8 @@ type AppStore = {
         leafKey: string,
         view:
             | { type: "terminal"; targetId: number; cwd?: string }
-            | { type: "sftp"; targetId: number; cwd: string },
+            | { type: "sftp"; targetId: number; cwd: string }
+            | { type: "blank" },
         placement: SplitPlacement,
     ) => void;
     loadPreferences: () => Promise<void>;
@@ -318,7 +319,8 @@ function createViewBeside(
     leaf: ITab,
     descriptor:
         | { type: "terminal"; targetId: number; cwd?: string }
-        | { type: "sftp"; targetId: number; cwd: string },
+        | { type: "sftp"; targetId: number; cwd: string }
+        | { type: "blank" },
 ): ITab | undefined {
     if (descriptor.type === "terminal") {
         return createTerminalView(
@@ -327,7 +329,10 @@ function createViewBeside(
             descriptor.cwd,
         );
     }
-    return createSftpView(descriptor.targetId, descriptor.cwd, leaf.label);
+    if (descriptor.type === "sftp") {
+        return createSftpView(descriptor.targetId, descriptor.cwd, leaf.label);
+    }
+    return createView();
 }
 
 function getChildren(node: ITab): ITab[] {

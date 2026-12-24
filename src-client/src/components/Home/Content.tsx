@@ -1,12 +1,16 @@
 import {
     AppstoreOutlined,
     CloseOutlined,
-    ColumnHeightOutlined,
-    ColumnWidthOutlined,
     DesktopOutlined,
     EditOutlined,
     PlusOutlined,
 } from "@ant-design/icons";
+import {
+    Columns2PlusLeft,
+    Columns2PlusRight,
+    Rows2PlusBottom,
+    Rows2PlusTop,
+} from "lucide-react";
 import { memo, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -16,12 +20,13 @@ import { getActiveView } from "./layout";
 import TabPanes from "./TabPanes";
 import getTabIcon from "./tabIcon";
 
-import type { ITab } from "@/store";
+import type { ReactNode } from "react";
+import type { ITab, SplitPlacement } from "@/store";
 
 interface ContentProps {
     activeTabKey: string;
     onAddTab: () => void;
-    onSplitView: (direction: "horizontal" | "vertical") => void;
+    onSplitBeside: (placement: SplitPlacement) => void;
     onSplitGridView: () => void;
     onCloseSplitView: () => void;
     mountedTabKeys: ReadonlySet<string>;
@@ -29,10 +34,37 @@ interface ContentProps {
     tabs: ITab[];
 }
 
+const splitMenuItems: {
+    placement: SplitPlacement;
+    icon: ReactNode;
+    labelKey: string;
+}[] = [
+    {
+        placement: "left",
+        icon: <Columns2PlusLeft aria-hidden="true" />,
+        labelKey: "app_split_left",
+    },
+    {
+        placement: "right",
+        icon: <Columns2PlusRight aria-hidden="true" />,
+        labelKey: "app_split_right",
+    },
+    {
+        placement: "top",
+        icon: <Rows2PlusTop aria-hidden="true" />,
+        labelKey: "app_split_top",
+    },
+    {
+        placement: "bottom",
+        icon: <Rows2PlusBottom aria-hidden="true" />,
+        labelKey: "app_split_bottom",
+    },
+];
+
 const Content = memo(function Content({
     activeTabKey,
     onAddTab,
-    onSplitView,
+    onSplitBeside,
     onSplitGridView,
     onCloseSplitView,
     mountedTabKeys,
@@ -194,37 +226,28 @@ const Content = memo(function Content({
                             title={t("app_split_view")}
                             onClick={() => setSplitMenuOpen((open) => !open)}
                         >
-                            <ColumnWidthOutlined />
+                            <Columns2PlusRight aria-hidden="true" />
                         </button>
                         {splitMenuOpen ? (
                             <div
                                 className="WebSSH-Home-SplitMenuPopup"
                                 role="menu"
                             >
-                                <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() =>
-                                        selectSplitView(() =>
-                                            onSplitView("horizontal"),
-                                        )
-                                    }
-                                >
-                                    <ColumnWidthOutlined />
-                                    {t("app_split_horizontal")}
-                                </button>
-                                <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() =>
-                                        selectSplitView(() =>
-                                            onSplitView("vertical"),
-                                        )
-                                    }
-                                >
-                                    <ColumnHeightOutlined />
-                                    {t("app_split_vertical")}
-                                </button>
+                                {splitMenuItems.map((item) => (
+                                    <button
+                                        key={item.placement}
+                                        type="button"
+                                        role="menuitem"
+                                        onClick={() =>
+                                            selectSplitView(() =>
+                                                onSplitBeside(item.placement),
+                                            )
+                                        }
+                                    >
+                                        {item.icon}
+                                        {t(item.labelKey)}
+                                    </button>
+                                ))}
                                 <button
                                     type="button"
                                     role="menuitem"
