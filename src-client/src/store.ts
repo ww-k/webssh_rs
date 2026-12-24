@@ -19,6 +19,7 @@ export type ThemeMode = "light" | "dark" | "system";
 export type ResolvedTheme = "light" | "dark";
 export type Language = "zh" | "en";
 export type TargetDoubleClickAction = "ssh" | "sftp";
+export type SplitPlacement = "left" | "right" | "top" | "bottom";
 
 export interface ITab {
     key: string;
@@ -92,6 +93,13 @@ type AppStore = {
         targetId: number,
         cwd: string | undefined,
         filesviewTabKey: string,
+    ) => void;
+    openViewBeside: (
+        leafKey: string,
+        view:
+            | { type: "terminal"; targetId: number; cwd?: string }
+            | { type: "sftp"; targetId: number; cwd: string },
+        placement: SplitPlacement,
     ) => void;
     loadPreferences: () => Promise<void>;
 
@@ -280,6 +288,46 @@ function createView(label = i18n.t("app_tab_new"), path = "/"): ITab {
         label,
         path,
     };
+}
+
+function createSftpView(
+    targetId: number,
+    cwd: string,
+    terminalLabel?: string,
+): ITab {
+    const fileUri = `sftp:${targetId}:${cwd}`;
+    const label = terminalLabel
+        ? terminalLabel.replace(/^ssh\s/i, "sftp ")
+        : `sftp ${targetId}`;
+    const view = createView(label, `/filesview/${targetId}`);
+    view.state = { cwd: fileUri };
+    return view;
+}
+
+function createTerminalView(
+    targetId: number,
+    label: string,
+    cwd?: string,
+): ITab {
+    const view = createView(label, `/terminal/${targetId}`);
+    if (cwd) view.state = { initialCwd: cwd };
+    return view;
+}
+
+function createViewBeside(
+    leaf: ITab,
+    descriptor:
+        | { type: "terminal"; targetId: number; cwd?: string }
+        | { type: "sftp"; targetId: number; cwd: string },
+): ITab | undefined {
+    if (descriptor.type === "terminal") {
+        return createTerminalView(
+            descriptor.targetId,
+            leaf.label,
+            descriptor.cwd,
+        );
+    }
+    return createSftpView(descriptor.targetId, descriptor.cwd, leaf.label);
 }
 
 function getChildren(node: ITab): ITab[] {
@@ -826,14 +874,11 @@ const useAppStore = create<AppStore>((set) => {
                 const terminalNode = terminal
                     ? findNode(terminal, terminalTabKey)
                     : undefined;
-                const label = terminalNode?.label
-                    ? terminalNode.label.replace(/^ssh\s/i, "sftp ")
-                    : `sftp ${targetId}`;
-                const view = createView(label, `/filesview/${targetId}`);
-                view.state = {
-                    cwd: fileUri,
-                    linkedTerminalKey: terminalTabKey,
-                };
+                const view = createSftpView(
+                    targetId,
+                    normalizedCwd,
+                    terminalNode?.label,
+                );
                 const newTab: ITab = {
                     ...view,
                     activeChildKey: view.key,
@@ -855,11 +900,11 @@ const useAppStore = create<AppStore>((set) => {
                     ? findNode(filesviewTab, filesviewTabKey)
                     : undefined;
                 if (!filesviewNode) return state;
-                const view = createView(
-                    `${filesviewNode.label}`,
-                    `/terminal/${targetId}`,
+                const view = createTerminalView(
+                    targetId,
+                    filesviewNode.label,
+                    cwd,
                 );
-                if (cwd) view.state = { initialCwd: cwd };
                 const newTab: ITab = {
                     ...view,
                     activeChildKey: view.key,
@@ -868,6 +913,48 @@ const useAppStore = create<AppStore>((set) => {
                 const tabs = [...state.tabs, newTab];
                 return {
                     activeTabKey: newTab.key,
+                    tabs,
+                };
+            }),
+        openViewBeside: (leafKey, descriptor, placement) =>
+            set((state) => {
+                const root = findRootTab(state.tabs, leafKey);
+                const leaf = root ? findNode(root, leafKey) : undefined;
+                if (!root || !leaf) return state;
+                const newLeaf = createViewBeside(leaf, descriptor);
+                if (!newLeaf) return state;
+
+                const direction =
+                    placement === "left" || placement === "right"
+                        ? "horizontal"
+                        : "vertical";
+                const newLeafFirst =
+                    placement === "left" || placement === "top";
+                // Always split the pane the command was issued from. The
+                // existing pane gets a fresh key so it stays addressable once
+                // the split node takes over its key (mirrors splitView).
+                const existingLeaf: ITab = { ...leaf, key: nanoid() };
+                delete existingLeaf.activeChildKey;
+                const split: ITab = {
+                    ...leaf,
+                    key: nanoid(),
+                    direction,
+                    ratio: 50,
+                    child1: newLeafFirst ? newLeaf : existingLeaf,
+                    child2: newLeafFirst ? existingLeaf : newLeaf,
+                };
+                delete split.path;
+                delete split.state;
+                delete split.activeChildKey;
+                delete split.viewKey;
+
+                const tabs = updateRoot(state.tabs, root.key, (tab) => ({
+                    ...mapNode(tab, leaf.key, () => split),
+                    key: root.key,
+                    activeChildKey: newLeaf.key,
+                }));
+                return {
+                    activeTabKey: root.key,
                     tabs,
                 };
             }),
@@ -948,7 +1035,7 @@ const useAppStore = create<AppStore>((set) => {
                           }
                         : {}),
                     ...(typeof settings?.ssh_terminal_osc7_injection_enabled ===
-                        "boolean"
+                    "boolean"
                         ? {
                               sshTerminalOsc7InjectionEnabled:
                                   settings.ssh_terminal_osc7_injection_enabled,

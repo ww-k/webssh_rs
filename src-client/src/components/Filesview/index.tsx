@@ -12,6 +12,7 @@ import "./index.css";
 
 import Button from "@/components/Button";
 import FavoriteDirectoryMenu from "@/components/FavoriteDirectoryMenu";
+import OpenViewMenu from "@/components/OpenViewMenu";
 import Tooltip from "@/components/Tooltip";
 import UploadProgressOverlay from "@/components/Transfer/UploadProgressOverlay";
 import { getFilePath, isSftpFileUri } from "@/helpers/file_uri";
@@ -21,7 +22,7 @@ import useAppStore from "@/store";
 import renderFsSelector from "../FsSelector/render";
 import FilesviewRemote from "./Remote";
 
-import type { ITab } from "@/store";
+import type { ITab, SplitPlacement } from "@/store";
 
 export default function Filesview({
     tab,
@@ -32,6 +33,7 @@ export default function Filesview({
     const { t } = useTranslation();
     const path = tab.path ?? "/";
     const openTerminalAt = useAppStore((state) => state.openTerminalAt);
+    const openViewBeside = useAppStore((state) => state.openViewBeside);
     const [showAllFiles, setShowAllFiles] = useState(false);
     const [showDirTree, setShowDirTree] = useState(false);
     const dirTreeToggleLabel = t(
@@ -52,6 +54,18 @@ export default function Filesview({
             ? getFilePath(value)
             : undefined;
     }, [tab.state?.cwd]);
+
+    const openTerminalBeside = useCallback(
+        (placement: SplitPlacement) => {
+            if (!cwd || targetId === null) return;
+            openViewBeside(
+                tab.key,
+                { type: "terminal", targetId, cwd },
+                placement,
+            );
+        },
+        [cwd, openViewBeside, tab.key, targetId],
+    );
 
     const uploadToCwd = useCallback(async () => {
         if (typeof tab.state?.cwd !== "string") return;
@@ -86,16 +100,13 @@ export default function Filesview({
                     reloadOnOpen
                     targetId={targetId}
                 />
-                <Tooltip title={t("filesview_open_terminal")}>
-                    <Button
-                        aria-label={t("filesview_open_terminal")}
-                        disabled={!cwd}
-                        icon={<CodeOutlined />}
-                        onClick={() => openTerminalAt(targetId, cwd, tab.key)}
-                        size="small"
-                        type="text"
-                    />
-                </Tooltip>
+                <OpenViewMenu
+                    disabled={!cwd}
+                    icon={<CodeOutlined />}
+                    label={t("filesview_open_terminal")}
+                    onOpenBeside={openTerminalBeside}
+                    onOpenTab={() => openTerminalAt(targetId, cwd, tab.key)}
+                />
                 <Tooltip title={t("files_menu_upload")}>
                     <Button
                         aria-label={t("files_menu_upload")}
@@ -164,9 +175,7 @@ export default function Filesview({
                     aria-expanded={!showDirTree}
                     aria-label={dirTreeToggleLabel}
                     title={dirTreeToggleLabel}
-                    onClick={() =>
-                        setShowDirTree((collapsed) => !collapsed)
-                    }
+                    onClick={() => setShowDirTree((collapsed) => !collapsed)}
                 >
                     {showDirTree ? (
                         <PanelLeftOpen aria-hidden="true" />

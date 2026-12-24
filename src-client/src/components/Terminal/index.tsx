@@ -23,6 +23,7 @@ import "./index.css";
 
 import Button from "@/components/Button";
 import FavoriteDirectoryMenu from "@/components/FavoriteDirectoryMenu";
+import OpenViewMenu from "@/components/OpenViewMenu";
 import Tooltip from "@/components/Tooltip";
 import UploadProgressOverlay from "@/components/Transfer/UploadProgressOverlay";
 import { getFilePath } from "@/helpers/file_uri";
@@ -38,6 +39,7 @@ import {
 } from "./controller";
 import { renderTerminalCwdGuide } from "./cwdGuideDialogs";
 
+import type { SplitPlacement } from "@/store";
 import type { IContextmenuDataItem } from "../Contextmenu/typings";
 
 function getTargetLabel(label: string, targetId?: number): string {
@@ -79,6 +81,7 @@ export default function Terminal({
     const { t } = useTranslation();
     const path = tab.path ?? "/";
     const openSftpAt = useAppStore((state) => state.openSftpAt);
+    const openViewBeside = useAppStore((state) => state.openViewBeside);
     const theme = useAppStore((state) => state.theme);
     const terminalThemes = useAppStore((state) => state.terminalThemes);
     const terminalSelectionCopyEnabled = useAppStore(
@@ -159,6 +162,19 @@ export default function Terminal({
         if (!directory) return;
         openSftpAt(targetId, directory, tab.key);
     }, [openSftpAt, requestCwd, tab.key, targetId]);
+    const openSftpBeside = useCallback(
+        async (placement: SplitPlacement) => {
+            if (targetId === undefined) return;
+            const directory = await requestCwd();
+            if (!directory) return;
+            openViewBeside(
+                tab.key,
+                { type: "sftp", targetId, cwd: directory },
+                placement,
+            );
+        },
+        [openViewBeside, requestCwd, tab.key, targetId],
+    );
 
     const uploadToCwd = useCallback(async () => {
         if (targetId === undefined) return;
@@ -463,16 +479,15 @@ export default function Terminal({
                 )}
                 {!isLocalTerminal && (
                     <>
-                        <Tooltip title={t("terminal_open_sftp")}>
-                            <Button
-                                aria-label={t("terminal_open_sftp")}
-                                disabled={targetId === undefined}
-                                icon={<FolderOutlined />}
-                                onClick={() => void openSftp()}
-                                size="small"
-                                type="text"
-                            />
-                        </Tooltip>
+                        <OpenViewMenu
+                            disabled={targetId === undefined}
+                            icon={<FolderOutlined />}
+                            label={t("terminal_open_sftp")}
+                            onOpenBeside={(placement) =>
+                                void openSftpBeside(placement)
+                            }
+                            onOpenTab={() => void openSftp()}
+                        />
                         <Tooltip title={t("files_menu_upload")}>
                             <Button
                                 aria-label={t("files_menu_upload")}

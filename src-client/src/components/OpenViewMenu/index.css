@@ -1,0 +1,51 @@
+.openViewMenuBox {
+    position: relative;
+    line-height: 100%;
+}
+
+.openViewMenuPopup {
+    position: absolute;
+    top: 30px;
+    left: 0;
+    z-index: 1050;
+    display: flex;
+    min-width: 150px;
+    flex-direction: column;
+    padding: 4px;
+    color: var(--ant-color-text);
+    font-size: 12px;
+    background: var(--ant-color-bg-elevated);
+    border: 1px solid var(--ant-color-border);
+    border-radius: 6px;
+    box-shadow: var(--ant-box-shadow-secondary);
+}
+
+.openViewMenuPopup button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 30px;
+    padding: 5px 10px;
+    color: var(--ant-color-text);
+    font: inherit;
+    text-align: left;
+    white-space: nowrap;
+    background: transparent;
+    border: 0;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.openViewMenuPopup button:hover,
+.openViewMenuPopup button:focus-visible {
+    color: var(--ant-color-text);
+    background: var(--ant-control-item-bg-active-hover);
+    outline: 0;
+}
+
+.openViewMenuPopup .anticon {
+    flex: 0 0 14px;
+    color: var(--ant-color-text-secondary);
+    font-size: 12px;
+}
