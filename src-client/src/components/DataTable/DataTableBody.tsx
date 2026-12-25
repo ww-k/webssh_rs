@@ -176,7 +176,7 @@ function DataTableBody<TData extends RowData>({
                 </colgroup>
                 <tbody>
                     {visibleRows.map((row, visibleIndex) => (
-                        <DataTableRow
+                        <MemoDataTableRow
                             key={row.id}
                             row={row}
                             rowIndex={startIndex + visibleIndex}
@@ -506,5 +506,7 @@ function DataTableRow<TData extends RowData>({
         </tr>
     );
 }
+
+const MemoDataTableRow = memo(DataTableRow) as typeof DataTableRow;
 
 export default memo(DataTableBody) as typeof DataTableBody;

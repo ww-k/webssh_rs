@@ -13,7 +13,7 @@ import {
 } from "@ant-design/icons";
 import { confirm } from "@ui-sdk/react/alert-dialog";
 import { toast } from "@ui-sdk/react/toast";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -61,6 +61,8 @@ type TargetTreeRow =
     | TargetDirectoryRow;
 
 const TARGET_ROW_HEIGHT = 33;
+const allowDropOnAnyRow = () => true;
+const showDropIndicatorOnAnyRow = () => true;
 
 const normalizeDirectory = (directory?: string) =>
     directory?.trim().replace(/^\/+|\/+$/g, "") || "";
@@ -159,7 +161,7 @@ const TargetTreeExpandIcon = (
     );
 };
 
-export default function TargetList({ tab }: { tab: ITab }) {
+function TargetList({ tab }: { tab: ITab }) {
     const { t } = useTranslation();
     const setTabPath = useAppStore((state) => state.setTabPath);
     const targetDoubleClickAction = useAppStore(
@@ -560,6 +562,20 @@ export default function TargetList({ tab }: { tab: ITab }) {
             window.removeEventListener("webssh:user-data-imported", handler);
     }, [refresh]);
 
+    const handleRowDoubleClick = useCallback(
+        (record: TargetTreeRow, event: MouseEvent) => {
+            if (
+                record.isDirectory ||
+                (event.target instanceof Element &&
+                    event.target.closest("button, a, input, textarea, select"))
+            ) {
+                return;
+            }
+            openTarget(record, targetDoubleClickAction);
+        },
+        [openTarget, targetDoubleClickAction],
+    );
+
     return (
         <>
             <PageLayout
@@ -639,20 +655,9 @@ export default function TargetList({ tab }: { tab: ITab }) {
                     data={treeDataSource}
                     getRowId={getTargetRowId}
                     getSubRows={getTargetSubRows}
-                    onRowDoubleClick={(record, event) => {
-                        if (
-                            record.isDirectory ||
-                            (event.target instanceof Element &&
-                                event.target.closest(
-                                    "button, a, input, textarea, select",
-                                ))
-                        ) {
-                            return;
-                        }
-                        openTarget(record, targetDoubleClickAction);
-                    }}
-                    canDropRow={() => true}
-                    showDropIndicator={() => true}
+                    onRowDoubleClick={handleRowDoubleClick}
+                    canDropRow={allowDropOnAnyRow}
+                    showDropIndicator={showDropIndicatorOnAnyRow}
                     defaultExpanded
                     draggable
                     expandIcon={TargetTreeExpandIcon}
@@ -674,3 +679,6 @@ export default function TargetList({ tab }: { tab: ITab }) {
         </>
     );
 }
+
+// The pane wrapper re-renders on focus/resize; the list only depends on its tab.
+export default memo(TargetList);

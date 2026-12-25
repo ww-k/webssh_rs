@@ -115,3 +115,26 @@ test("[store] openViewBeside is a no-op for an unknown leaf", () => {
     );
     expect(getState().tabs).toBe(before);
 });
+
+test("[store] setActiveChildKey is a no-op when the pane is already active", () => {
+    const key = getState().addTab();
+    useAppStore.setState({
+        tabs: getState().tabs.filter((tab) => tab.key === key),
+    });
+    getState().openViewBeside(key, { type: "blank" }, "right");
+    const root = getState().tabs[0];
+    getState().setActiveTabKey(root.key);
+    const before = getState();
+    const activeChildKey = root.activeChildKey as string;
+
+    getState().setActiveChildKey(activeChildKey);
+
+    expect(getState().tabs).toBe(before.tabs);
+    expect(getState().activeTabKey).toBe(root.key);
+
+    const other =
+        root.child1?.key === activeChildKey ? root.child2 : root.child1;
+    getState().setActiveChildKey(other?.key as string);
+    expect(getState().tabs).not.toBe(before.tabs);
+    expect(getState().tabs[0].activeChildKey).toBe(other?.key);
+});

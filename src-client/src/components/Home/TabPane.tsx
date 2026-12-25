@@ -1,4 +1,4 @@
-import { memo, useRef } from "react";
+import { memo, useMemo, useRef } from "react";
 
 import useAppStore, { type ITab } from "@/store";
 
@@ -149,13 +149,15 @@ const PaneContent = memo(function PaneContent({
     activeChildKey: string;
     tab: ITab;
 }) {
-    const setActiveChildKey = useAppStore((state) => state.setActiveChildKey);
-    const layouts: LeafLayout[] = [];
-    getLeafLayouts(
-        tab,
-        { left: "0%", top: "0%", width: "100%", height: "100%" },
-        layouts,
-    );
+    const layouts = useMemo<LeafLayout[]>(() => {
+        const result: LeafLayout[] = [];
+        getLeafLayouts(
+            tab,
+            { left: "0%", top: "0%", width: "100%", height: "100%" },
+            result,
+        );
+        return result;
+    }, [tab]);
 
     return (
         <div className="WebSSH-Home-PaneContent">
@@ -164,13 +166,10 @@ const PaneContent = memo(function PaneContent({
                     key={leaf.viewKey ?? leaf.key}
                     active={leaf.key === activeChildKey}
                     tab={leaf}
-                    style={{
-                        left: rect.left,
-                        top: rect.top,
-                        width: rect.width,
-                        height: rect.height,
-                    }}
-                    onMouseDown={() => setActiveChildKey(leaf.key)}
+                    left={rect.left}
+                    top={rect.top}
+                    width={rect.width}
+                    height={rect.height}
                 />
             ))}
         </div>

@@ -36,6 +36,9 @@ const clientPort =
 
 export default defineConfig({
     source: {
+        define: {
+            "process.env.WEBSSH_RS_MOCK": JSON.stringify(String(enableMock)),
+        },
         entry: {
             index: "./src/index.tsx",
             terminal: "./src/terminal.js",

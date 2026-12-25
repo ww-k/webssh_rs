@@ -1,28 +1,36 @@
 import { memo } from "react";
 
+import useAppStore from "@/store";
+
 import Filesview from "../Filesview";
 import TargetList from "../Target/List";
 import Terminal from "../Terminal";
 
+import type { CSSProperties } from "react";
 import type { ITab } from "@/store";
 
 interface ChildPaneProps {
     active: boolean;
     tab: ITab;
     className?: string;
-    style?: React.CSSProperties;
-    onMouseDown?: React.MouseEventHandler<HTMLDivElement>;
+    left: string;
+    top: string;
+    width: string;
+    height: string;
 }
 
 const ChildPane = memo(function ChildPane({
     active,
     tab,
     className,
-    style,
-    onMouseDown,
+    left,
+    top,
+    width,
+    height,
 }: ChildPaneProps) {
+    const setActiveChildKey = useAppStore((state) => state.setActiveChildKey);
     const path = tab.path ?? "/";
-    let children: JSX.Element;
+    let children: React.JSX.Element;
     switch (true) {
         case path.startsWith("/terminal/"):
             children = <Terminal active={active} tab={tab} />;
@@ -38,9 +46,9 @@ const ChildPane = memo(function ChildPane({
     return (
         <div
             className={`WebSSH-Home-ChildPane${active ? " is-active" : ""}${className ? ` ${className}` : ""}`}
-            style={style}
+            style={{ left, top, width, height } satisfies CSSProperties}
             aria-hidden={!active}
-            onMouseDown={onMouseDown}
+            onMouseDown={() => setActiveChildKey(tab.key)}
         >
             {children}
         </div>

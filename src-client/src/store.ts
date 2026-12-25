@@ -593,6 +593,12 @@ const useAppStore = create<AppStore>((set) => {
             set((state) => {
                 const root = findRootTab(state.tabs, key);
                 if (!root) return state;
+                if (
+                    root.activeChildKey === key &&
+                    state.activeTabKey === root.key
+                ) {
+                    return state;
+                }
                 const tabs = updateRoot(state.tabs, root.key, (tab) => ({
                     ...tab,
                     activeChildKey: key,
