@@ -30,6 +30,14 @@ use super::{
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 
+/// Records how long each phase of an SSH connect took, for diagnostics.
+#[derive(Default)]
+struct ConnectTrace {
+    tcp: Option<Duration>,
+    kex: Option<Duration>,
+    auth: Option<Duration>,
+}
+
 pub(crate) trait SshStream: AsyncRead + AsyncWrite + Unpin + Send {}
 impl<T: AsyncRead + AsyncWrite + Unpin + Send> SshStream for T {}
 
@@ -297,13 +305,17 @@ impl SshConnector {
     pub(crate) async fn connect(&self, spec: &SshConnectionSpec) -> SshPoolResult<ConnectedSsh> {
         let timeout = self.connect_timeout;
         let deadline = ConnectDeadline::new(timeout);
-        let result = self.connect_inner(spec, deadline).await;
+        let mut trace = ConnectTrace::default();
+        let result = self.connect_inner(spec, deadline, &mut trace).await;
         if let Err(SshPoolError::ConnectTimeout { timeout }) = &result {
             debug!(
                 target_id = spec.target_id(),
                 host = %spec.host,
                 port = spec.port,
                 ?timeout,
+                tcp_ms = trace.tcp.map(|d| d.as_millis() as u64),
+                kex_ms = trace.kex.map(|d| d.as_millis() as u64),
+                auth_ms = trace.auth.map(|d| d.as_millis() as u64),
                 "SSH connection timed out"
             );
         }
@@ -319,8 +331,15 @@ impl SshConnector {
         S: SshStream + 'static,
     {
         let deadline = ConnectDeadline::new(self.connect_timeout);
+        let mut trace = ConnectTrace::default();
         let result = self
-            .connect_stream(spec, deadline.clone(), Box::new(socket), Vec::new())
+            .connect_stream(
+                spec,
+                deadline.clone(),
+                Box::new(socket),
+                Vec::new(),
+                &mut trace,
+            )
             .await;
         if let Err(SshPoolError::ConnectTimeout { timeout }) = &result {
             debug!(
@@ -328,6 +347,8 @@ impl SshConnector {
                 host = %spec.host,
                 port = spec.port,
                 ?timeout,
+                kex_ms = trace.kex.map(|d| d.as_millis() as u64),
+                auth_ms = trace.auth.map(|d| d.as_millis() as u64),
                 "SSH connection timed out"
             );
         }
@@ -338,48 +359,48 @@ impl SshConnector {
         &self,
         spec: &SshConnectionSpec,
         deadline: ConnectDeadline,
+        trace: &mut ConnectTrace,
     ) -> SshPoolResult<ConnectedSsh> {
-        let (socket, upstream_handles): (Box<dyn SshStream>, Vec<_>) =
-            if let Some(jump_host) = &spec.jump_host {
-                let bastion = Box::pin(self.connect_inner(jump_host, deadline.clone())).await?;
-                let channel = deadline
-                    .run(async {
-                        Ok(bastion
-                            .handle
-                            .channel_open_direct_tcpip(
-                                spec.host.clone(),
-                                spec.port as u32,
-                                "127.0.0.1".to_string(),
-                                0,
-                            )
-                            .await?)
-                    })
-                    .await?;
-                let stream = channel.into_stream();
-                let mut handles = bastion.upstream_handles;
-                handles.push(bastion.handle);
-                (Box::new(stream), handles)
-            } else {
-                (
-                    Box::new(
-                        match tokio::time::timeout_at(
-                            deadline.at(),
-                            TcpStream::connect((spec.host.as_str(), spec.port)),
+        let (socket, upstream_handles): (Box<dyn SshStream>, Vec<_>) = if let Some(jump_host) =
+            &spec.jump_host
+        {
+            let bastion = Box::pin(self.connect_inner(jump_host, deadline.clone(), trace)).await?;
+            let channel = deadline
+                .run(async {
+                    Ok(bastion
+                        .handle
+                        .channel_open_direct_tcpip(
+                            spec.host.clone(),
+                            spec.port as u32,
+                            "127.0.0.1".to_string(),
+                            0,
                         )
-                        .await
-                        {
-                            Ok(Ok(socket)) => socket,
-                            Ok(Err(err)) => return Err(russh::Error::from(err).into()),
-                            Err(_) => {
-                                deadline.mark_timed_out();
-                                return Err(deadline.pool_error());
-                            }
-                        },
-                    ),
-                    Vec::new(),
-                )
+                        .await?)
+                })
+                .await?;
+            let stream = channel.into_stream();
+            let mut handles = bastion.upstream_handles;
+            handles.push(bastion.handle);
+            (Box::new(stream), handles)
+        } else {
+            let tcp_started = Instant::now();
+            let tcp = match tokio::time::timeout_at(
+                deadline.at(),
+                TcpStream::connect((spec.host.as_str(), spec.port)),
+            )
+            .await
+            {
+                Ok(Ok(socket)) => socket,
+                Ok(Err(err)) => return Err(russh::Error::from(err).into()),
+                Err(_) => {
+                    deadline.mark_timed_out();
+                    return Err(deadline.pool_error());
+                }
             };
-        self.connect_stream(spec, deadline, socket, upstream_handles)
+            trace.tcp = Some(tcp_started.elapsed());
+            (Box::new(tcp) as Box<dyn SshStream>, Vec::new())
+        };
+        self.connect_stream(spec, deadline, socket, upstream_handles, trace)
             .await
     }
 
@@ -389,6 +410,7 @@ impl SshConnector {
         deadline: ConnectDeadline,
         socket: Box<dyn SshStream>,
         upstream_handles: Vec<russh::client::Handle<SshClientHandler>>,
+        trace: &mut ConnectTrace,
     ) -> SshPoolResult<ConnectedSsh> {
         let config = russh::client::Config {
             window_size: 16 * 1024 * 1024,
@@ -424,9 +446,12 @@ impl SshConnector {
         // TCP_NODELAY is applied by direct callers where the concrete socket is available;
         // forwarded channels do not expose that socket option.
         let stream = DeadlineStream::new(socket, deadline.clone());
+        let kex_started = Instant::now();
         let handle_result = russh::client::connect_stream(Arc::new(config), stream, handler).await;
+        trace.kex = Some(kex_started.elapsed());
         let mut handle = deadline.map_result(handle_result)?;
 
+        let auth_started = Instant::now();
         let auth_result = match &spec.auth {
             SshAuth::Password(password) => {
                 handle
@@ -446,6 +471,7 @@ impl SshConnector {
             }
         };
         let auth_result = deadline.map_result(auth_result.map_err(SshPoolError::from))?;
+        trace.auth = Some(auth_started.elapsed());
 
         if !auth_result.success() {
             return Err(SshPoolError::AuthenticationFailed);
@@ -456,6 +482,9 @@ impl SshConnector {
             target_id = spec.target_id,
             host = spec.host,
             port = spec.port,
+            tcp_ms = trace.tcp.map(|d| d.as_millis() as u64),
+            kex_ms = trace.kex.map(|d| d.as_millis() as u64),
+            auth_ms = trace.auth.map(|d| d.as_millis() as u64),
             "SSH connection established"
         );
 

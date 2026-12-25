@@ -11,9 +11,7 @@ use axum::{
 
 use crate::{AppBaseState, ssh_connection_pool::SshConnectionPool};
 
-pub(crate) use handlers::{
-    exec_handler, terminal_osc7_injection_get, terminal_osc7_injection_set,
-};
+pub(crate) use handlers::{exec_handler, terminal_osc7_injection_get, terminal_osc7_injection_set};
 pub use service::exec;
 
 pub(crate) fn router_builder(

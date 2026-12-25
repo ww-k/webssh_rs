@@ -30,10 +30,7 @@ use config::Config;
 use futures_util::stream::Stream;
 use sea_orm::{Database, DatabaseConnection};
 use tower_http::cors::CorsLayer;
-use tracing_subscriber::{
-    EnvFilter, FmtSubscriber,
-    fmt::time::LocalTime,
-};
+use tracing_subscriber::{EnvFilter, FmtSubscriber, fmt::time::LocalTime};
 
 use apis::{
     favorite_directory, fs, local_terminal, port_forward, preferences, sftp, ssh, ssh_connection,
