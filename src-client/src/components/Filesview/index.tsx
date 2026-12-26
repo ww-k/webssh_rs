@@ -95,64 +95,70 @@ export default function Filesview({
     return (
         <div className="filesview">
             <div className="filesviewToolbar">
-                <FavoriteDirectoryMenu
-                    onSelect={setFavoritePath}
-                    reloadOnOpen
-                    targetId={targetId}
-                />
-                <OpenViewMenu
-                    disabled={!cwd}
-                    icon={<CodeOutlined />}
-                    label={t("filesview_open_terminal")}
-                    onOpenBeside={openTerminalBeside}
-                    onOpenTab={() => openTerminalAt(targetId, cwd, tab.key)}
-                />
-                <Tooltip title={t("files_menu_upload")}>
-                    <Button
-                        aria-label={t("files_menu_upload")}
-                        disabled={!cwd}
-                        icon={<UploadOutlined />}
-                        onClick={() => void uploadToCwd()}
-                        size="small"
-                        type="text"
+                <div className="filesviewToolbarSide filesviewToolbarSide--left">
+                    <FavoriteDirectoryMenu
+                        onSelect={setFavoritePath}
+                        reloadOnOpen
+                        targetId={targetId}
                     />
-                </Tooltip>
-                <Tooltip
-                    title={t(
-                        showAllFiles
-                            ? "filesview_hide_hidden_files"
-                            : "filesview_show_all_files",
-                    )}
-                >
-                    <Button
-                        aria-label={t(
+                    <OpenViewMenu
+                        disabled={!cwd}
+                        icon={<CodeOutlined />}
+                        label={t("filesview_open_terminal")}
+                        onOpenBeside={openTerminalBeside}
+                        onOpenTab={() => openTerminalAt(targetId, cwd, tab.key)}
+                    />
+                    <Tooltip title={t("files_menu_upload")}>
+                        <Button
+                            aria-label={t("files_menu_upload")}
+                            disabled={!cwd}
+                            icon={<UploadOutlined />}
+                            onClick={() => void uploadToCwd()}
+                            size="small"
+                            type="text"
+                        />
+                    </Tooltip>
+                    <Tooltip
+                        title={t(
                             showAllFiles
                                 ? "filesview_hide_hidden_files"
                                 : "filesview_show_all_files",
                         )}
-                        aria-pressed={showAllFiles}
-                        icon={<EyeOutlined />}
-                        onClick={() => setShowAllFiles((value) => !value)}
-                        size="small"
-                        style={
-                            showAllFiles
-                                ? { color: "var(--ant-color-primary)" }
-                                : undefined
-                        }
-                        type={showAllFiles ? "default" : "text"}
-                    />
-                </Tooltip>
-                <Tooltip title={t("app_btn_refresh")}>
-                    <Button
-                        aria-label={t("app_btn_refresh")}
-                        icon={<ReloadOutlined />}
-                        onClick={() => setRefreshToken((value) => value + 1)}
-                        size="small"
-                        title={t("app_btn_refresh")}
-                        type="text"
-                    />
-                </Tooltip>
+                    >
+                        <Button
+                            aria-label={t(
+                                showAllFiles
+                                    ? "filesview_hide_hidden_files"
+                                    : "filesview_show_all_files",
+                            )}
+                            aria-pressed={showAllFiles}
+                            icon={<EyeOutlined />}
+                            onClick={() => setShowAllFiles((value) => !value)}
+                            size="small"
+                            style={
+                                showAllFiles
+                                    ? { color: "var(--ant-color-primary)" }
+                                    : undefined
+                            }
+                            type={showAllFiles ? "default" : "text"}
+                        />
+                    </Tooltip>
+                </div>
                 <UploadProgressOverlay targetId={targetId} />
+                <div className="filesviewToolbarSide filesviewToolbarSide--right">
+                    <Tooltip title={t("app_btn_refresh")}>
+                        <Button
+                            aria-label={t("app_btn_refresh")}
+                            icon={<ReloadOutlined />}
+                            onClick={() =>
+                                setRefreshToken((value) => value + 1)
+                            }
+                            size="small"
+                            title={t("app_btn_refresh")}
+                            type="text"
+                        />
+                    </Tooltip>
+                </div>
             </div>
             <FilesviewRemote
                 baseUrl={baseUrl}

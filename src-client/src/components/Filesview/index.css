@@ -15,6 +15,17 @@
     margin-top: 10px;
 }
 
+/* 左右两栏：左栏承载导航类按钮，右栏承载操作类按钮并居右 */
+.filesviewToolbarSide {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.filesviewToolbarSide--right {
+    margin-left: auto;
+}
+
 .filesviewInitializing {
     width: 100%;
     min-height: 0;
