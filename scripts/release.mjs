@@ -8,6 +8,7 @@ const releaseFiles = [
   "package.json",
   "src-client/package.json",
   "src-server/Cargo.toml",
+  "src-server/Cargo.lock",
   "src-electron/package.json",
   "scripts/release.mjs",
   "README.md",
@@ -43,7 +44,8 @@ await updateJson("src-client/package.json", (manifest) => {
 await updateJson("src-electron/package.json", (config) => {
   config.version = version;
 });
-await updateCargo("src-server/Cargo.toml");
+const cargoPackageName = await updateCargo("src-server/Cargo.toml");
+await updateCargoLock("src-server/Cargo.lock", cargoPackageName);
 
 const addResult = runGit(["add", "--", ...releaseFiles]);
 if (addResult.status !== 0) {
@@ -83,6 +85,30 @@ async function updateCargo(relativePath) {
   );
 
   await writeFile(filePath, updated);
+  return original.match(/^\s*name\s*=\s*"([^"]+)"\s*$/m)?.[1];
+}
+
+async function updateCargoLock(relativePath, packageName) {
+  if (!packageName) {
+    throw new Error("Could not find the package name in src-server/Cargo.toml.");
+  }
+
+  const filePath = resolve(projectRoot, relativePath);
+  const original = await readFile(filePath, "utf8");
+  // Only the [[package]] entry of the server crate itself, not its dependency entries.
+  const packageVersion = new RegExp(
+    `(^\\s*name\\s*=\\s*"${escapeRegExp(packageName)}"\\s*version\\s*=\\s*")[^"]+(")`,
+    "m",
+  );
+  if (!packageVersion.test(original)) {
+    throw new Error(`Could not find the ${packageName} package version in ${relativePath}.`);
+  }
+
+  await writeFile(filePath, original.replace(packageVersion, `$1${version}$2`));
+}
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 function runGit(args, options = {}) {
