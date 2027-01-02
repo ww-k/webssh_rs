@@ -14,8 +14,8 @@ use tokio::{
 use super::{
     FastSftpClient,
     transfer::{
-        DEFAULT_PIPELINE_CHUNK_SIZE, DEFAULT_WRITE_MAX_IN_FLIGHT, DEFAULT_WRITE_RESPONSE_TIMEOUT,
-        TransferProgress, TransferRange, check_range, is_aborted,
+        DEFAULT_PIPELINE_CHUNK_SIZE, DEFAULT_PROGRESS_INTERVAL, DEFAULT_WRITE_MAX_IN_FLIGHT,
+        DEFAULT_WRITE_RESPONSE_TIMEOUT, TransferProgress, TransferRange, check_range, is_aborted,
     },
 };
 
@@ -144,11 +144,13 @@ pub async fn run_upload_slice(slice: UploadSlice) -> Result<()> {
     let mut next_offset = start;
     let mut contiguous_done = start;
     let mut progress_start = start;
+    let mut progress_updated_at = std::time::Instant::now();
     let track_progress = slice.progress.is_enabled();
     let mut pending = VecDeque::new();
+    let mut window = 1usize.min(slice.max_in_flight);
 
     loop {
-        while pending.len() < slice.max_in_flight && next_offset <= end {
+        while pending.len() < window && next_offset <= end {
             if is_aborted(&slice.abort) {
                 return Ok(());
             }
@@ -173,6 +175,9 @@ pub async fn run_upload_slice(slice: UploadSlice) -> Result<()> {
         tokio::time::timeout(slice.write_timeout, write.wait())
             .await
             .context("sftp write response timeout")??;
+        if window < slice.max_in_flight {
+            window += 1;
+        }
 
         if write_start != contiguous_done {
             return Err(anyhow!(
@@ -182,6 +187,7 @@ pub async fn run_upload_slice(slice: UploadSlice) -> Result<()> {
         contiguous_done = write_end + 1;
         if track_progress
             && (contiguous_done - progress_start >= slice.progress_chunk_size as u64
+                || progress_updated_at.elapsed() >= DEFAULT_PROGRESS_INTERVAL
                 || contiguous_done > end)
         {
             slice
@@ -189,6 +195,7 @@ pub async fn run_upload_slice(slice: UploadSlice) -> Result<()> {
                 .mark([progress_start as i64, contiguous_done as i64 - 1])
                 .await?;
             progress_start = contiguous_done;
+            progress_updated_at = std::time::Instant::now();
         }
     }
 

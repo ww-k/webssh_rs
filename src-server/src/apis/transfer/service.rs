@@ -701,6 +701,8 @@ impl TransferService {
         };
         let speed = if is_client_upload {
             loaded * 1000 / elapsed_ms
+        } else if task.speed > 0 && elapsed_ms < 200 {
+            task.speed
         } else {
             ((loaded - task.loaded).max(0) * 1000) / elapsed_ms
         };
