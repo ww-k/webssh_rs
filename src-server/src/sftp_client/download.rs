@@ -159,12 +159,13 @@ pub async fn run_download_slice(slice: DownloadSlice) -> Result<()> {
     let mut request_ends = BTreeMap::new();
     let mut retry_requests = VecDeque::new();
     let mut in_flight = 0usize;
+    let mut window = 1usize.min(slice.max_in_flight);
     let mut read_requests = Vec::with_capacity(slice.max_in_flight);
     let track_progress = slice.progress.is_enabled();
 
     loop {
         read_requests.clear();
-        while in_flight + pending_responses.len() + read_requests.len() < slice.max_in_flight {
+        while in_flight + pending_responses.len() + read_requests.len() < window {
             if is_aborted(&slice.abort) {
                 return Ok(());
             }
@@ -233,6 +234,9 @@ pub async fn run_download_slice(slice: DownloadSlice) -> Result<()> {
 
         data.write_all_to(&mut local_file)?;
         contiguous_done = data_end + 1;
+        if window < slice.max_in_flight {
+            window += 1;
+        }
         if data_end < requested_end {
             retry_requests.push_front((contiguous_done, (requested_end - data_end) as usize));
         }
